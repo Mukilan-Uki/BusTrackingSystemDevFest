@@ -1,0 +1,13 @@
+{
+  "name": "busmind-sl",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BusMind SL — AI-powered public transportation intelligence platform for Sri Lanka",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build:client": "npm --prefix client run build",
+    "seed": "npm --prefix server run seed",
+    "simulator": "npm --prefix server run simulator"
+  }
+}
