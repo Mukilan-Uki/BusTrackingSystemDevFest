@@ -42,7 +42,7 @@ Use `npm start` for a regular startup. In production set `NODE_ENV=production`, 
 | `TRUST_PROXY_HOPS` | Trusted reverse proxies between the client and Express, for per-client rate limits. Defaults to 0. |
 | `MONGODB_URI` | MongoDB replica-set or sharded-cluster URI. |
 | `JWT_SECRET`, `JWT_EXPIRES_IN` | Server-side signing secret of at least 32 characters and token lifetime. Default lifetime is `7d`. |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | Server-only provider key and model. The example uses `gemini-2.5-flash`. |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | Server-only provider key and model. The default is `gemini-3.5-flash-lite`. |
 | `GEMINI_IMAGE_RETENTION_REVIEWED` | Set to `true` after reviewing the Gemini project's data-use and retention settings for passenger photo uploads. |
 | `WEATHER_ENABLED`, `WEATHER_INTERVAL_MS` | Enable the Open-Meteo job and set its polling interval. Defaults to off and 15 minutes. |
 | `LAST_BUS_START`, `LAST_BUS_GRACE_MINUTES` | Service-local evening monitor start and minutes after departure before raising an unverified risk. Defaults to 18:30 and 15. |
@@ -262,5 +262,7 @@ npm audit
 ```
 
 The integration suite starts a dedicated MongoDB replica set on loopback and may download a MongoDB binary on first run. Set `MONGOMS_SYSTEM_BINARY` to use an installed compatible binary. Tests use isolated data and controlled Gemini and weather responses. Use a configured non-production environment to confirm live provider connectivity.
+
+The [implementation progress log](IMPLEMENTATION_PROGRESS.md) records the development Atlas and Gemini verification results.
 
 Demo schedules, fares, aliases, and route geometry are examples. Expand local aliases and add verified registry and operating data before deployment. Gemini requires a project key, and vision also requires the documented retention review. Rescue availability depends on verified dated departures, and weather coverage uses a bounded rotating sample of route geometry. Optional co-pilot rewards and web push are outside this MVP.

@@ -322,6 +322,7 @@ test('seed is idempotent and the actual Express entry point starts with MongoDB'
   const env = {
     ...process.env, NODE_ENV: 'development', MONGODB_URI: uri, JWT_SECRET: config.jwtSecret,
     WEATHER_ENABLED: 'false', SIMULATOR_ENABLED: 'false',
+    GEMINI_API_KEY: '', GEMINI_IMAGE_RETENTION_REVIEWED: 'false',
     ...Object.fromEntries(['ADMIN', 'PASSENGER', 'AUTHORITY', 'DRIVER', 'CONDUCTOR'].map((role) => [
       `SEED_${role}_PASSWORD`, password
     ]))
