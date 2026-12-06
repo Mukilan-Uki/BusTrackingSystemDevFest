@@ -25,6 +25,7 @@ export function loadConfig(env = process.env) {
     jwtExpiresIn, origins,
     proxyHops: env.TRUST_PROXY_HOPS === undefined || env.TRUST_PROXY_HOPS === '0' ? 0 : positive('TRUST_PROXY_HOPS', 0, 10),
     production: env.NODE_ENV === 'production',
+    swaggerEnabled: env.SWAGGER_UI_ENABLED === undefined ? env.NODE_ENV !== 'production' : env.SWAGGER_UI_ENABLED === 'true',
     geminiKey: env.GEMINI_API_KEY, geminiModel: env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     imageEnabled: env.GEMINI_IMAGE_RETENTION_REVIEWED === 'true',
     weatherEnabled: env.WEATHER_ENABLED === 'true', weatherInterval: positive('WEATHER_INTERVAL_MS', 900000),

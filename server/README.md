@@ -2,6 +2,17 @@
 
 The Express API provides the transport registry, journey search and fares, GPS and crowding, halt arrivals, reports, hazard and last-bus monitoring, staff dashboards, and passenger AI features. MongoDB stores operational data. Socket.IO publishes updates to signed-in clients.
 
+## Frontend handoff
+
+- [REST API reference](docs/API_REFERENCE.md) documents each operation with cURL, Fetch, and Axios examples.
+- [Frontend integration guide](docs/FRONTEND_INTEGRATION.md) includes reusable clients and role-specific workflows.
+- [Socket.IO reference](docs/SOCKET_REFERENCE.md) covers room authorization, event payloads, and reconnection.
+- [OpenAPI 3.1 contract](docs/openapi.yaml) describes request and response schemas.
+
+With the backend running, open [Swagger UI on port 5000](http://localhost:5000/api-docs). The raw specification is served at `/api-docs/openapi.yaml`. Sign in through the login operation, copy the returned access token into **Authorize**, and use **Try it out** on protected endpoints with the appropriate role. Swagger UI is enabled by default outside production. Set `SWAGGER_UI_ENABLED=false` to hide it, or set `SWAGGER_UI_ENABLED=true` to expose it in production. API requests from Swagger use the same authentication and validation as other clients.
+
+Import both the [Postman collection](docs/BusMind-SL.postman_collection.json) and [local environment](docs/BusMind-SL.postman_environment.json). Select **BusMind SL Local**, set `baseUrl` to the backend origin without `/api/v1`, and enter your development credentials locally. The login script stores the appropriate role token. Registry reads and writes store returned IDs for follow-up requests.
+
 ## Run locally
 
 Use Node.js 24 or later, npm, and a MongoDB replica set. MongoDB Atlas also supports the transactions used by the server. Use a development database for seeding.
@@ -40,6 +51,7 @@ Use `npm start` for a regular startup. In production set `NODE_ENV=production`, 
 | `PORT`, `NODE_ENV` | HTTP port (5000 by default) and deployment mode. |
 | `CLIENT_URL` | Comma-separated list of exact frontend origins. Defaults to `http://localhost:5173`. |
 | `TRUST_PROXY_HOPS` | Trusted reverse proxies between the client and Express, for per-client rate limits. Defaults to 0. |
+| `SWAGGER_UI_ENABLED` | Optional override for Swagger UI and the served OpenAPI file. Defaults to enabled outside production and disabled in production. |
 | `MONGODB_URI` | MongoDB replica-set or sharded-cluster URI. |
 | `JWT_SECRET`, `JWT_EXPIRES_IN` | Server-side signing secret of at least 32 characters and token lifetime. Default lifetime is `7d`. |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Server-only provider key and model. The default is `gemini-3.5-flash-lite`. |
@@ -131,7 +143,7 @@ Example response excerpt:
 }
 ```
 
-Other verification statuses are `crowd_pinged`, `timetable_estimate`, and `unknown`. Fresh simulated points carry `isSimulation:true` and `unknown`. Example registry records and derived timetable and fare estimates carry provenance flags. Crowd responses return `unknown` after reports expire.
+Other verification statuses are `crowd_pinged`, `timetable_estimate`, and `unknown`. Fresh simulated points carry `isSimulation:true` and `unknown`. Example registry records and derived timetable and fare estimates carry provenance flags. Crowd responses return `unknown` after reports expire. A fresh staff fix on an example bus can be verified while the registry record remains labeled as example data.
 
 ### Reports, hazards, and rescue
 

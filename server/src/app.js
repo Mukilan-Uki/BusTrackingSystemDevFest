@@ -10,6 +10,7 @@ import reportRoutes from './routes/reports.js';
 import aiRoutes from './routes/ai.js';
 import operationRoutes from './routes/operations.js';
 import simulatorRoutes from './routes/simulator.js';
+import { documentationRoutes } from './routes/docs.js';
 import { createSimulator } from './simulator/simulator.js';
 
 export function createApp(config, services = {}) {
@@ -31,6 +32,7 @@ export function createApp(config, services = {}) {
   app.get('/health', (_req, res) => res.json({
     success: true, service: 'busmind-sl-server', status: 'ok'
   }));
+  documentationRoutes(app, config);
   authRoutes(router, context);
   registryRoutes(router, context);
   trackingRoutes(router, context);

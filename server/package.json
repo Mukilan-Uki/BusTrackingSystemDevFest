@@ -25,14 +25,16 @@
     "mongoose": "^8.9.3",
     "multer": "^2.5.0",
     "sharp": "^0.35.6",
-    "socket.io": "^4.8.1"
+    "socket.io": "^4.8.1",
+    "swagger-ui-dist": "^5.36.0"
   },
   "engines": {
     "node": ">=24"
   },
   "devDependencies": {
     "mongodb-memory-server-core": "^11.4.0",
-    "socket.io-client": "^4.8.4"
+    "socket.io-client": "^4.8.4",
+    "yaml": "^2.9.1"
   },
   "overrides": {
     "engine.io-client": {
