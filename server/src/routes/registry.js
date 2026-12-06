@@ -1,5 +1,5 @@
 import { Bus, Route, Schedule, ScheduledTrip, Stop, languages, serviceTypes, statuses } from '../models/index.js';
-import { bad, fields, handle, id, list, missing, ok, oneOf, queryNumber, record, search, string } from '../middleware/http.js';
+import { bad, fields, forbidden, handle, id, list, missing, ok, oneOf, queryNumber, record, search, string, unauthorized } from '../middleware/http.js';
 import { busLocation, calculateFare, fareTables, journeySearch, orderedStops, publicBus } from '../services/registry.js';
 import { localDay, localInstant, nextDay } from '../utils/time.js';
 
@@ -29,13 +29,24 @@ export function busFilters(query) {
   return filter;
 }
 
-export default function registryRoutes(router, { config }) {
+export default function registryRoutes(router, { config, auth }) {
   const threshold = config.gpsLossSeconds;
-  async function buses(res, input, filter) {
+  async function buses(res, input, filter, assignedUser) {
     const result = await list(Bus.find(filter), input, { busNumber: 1, _id: 1 });
-    ok(res, { ...result, items: await Promise.all(result.items.map((bus) => publicBus(bus, threshold))) });
+    ok(res, { ...result, items: await Promise.all(result.items.map(async (bus) => ({
+      ...await publicBus(bus, threshold),
+      ...(assignedUser && { gpsSharingAllowed: assignedUser.role === 'driver' || bus.conductorGpsEnabled })
+    }))) });
   }
-  router.get('/buses', handle(async (req, res) => buses(res, req.query, busFilters(req.query))));
+  router.get('/buses', auth.optional, handle(async (req, res) => {
+    const filter = busFilters(req.query);
+    if (req.query.assigned === undefined) return buses(res, req.query, filter);
+    if (req.query.assigned !== 'true') throw bad('Invalid assigned filter');
+    if (!req.user) throw unauthorized();
+    if (!['driver', 'conductor'].includes(req.user.role)) throw forbidden();
+    const assignment = req.user.role === 'driver' ? 'driverId' : 'conductorId';
+    return buses(res, req.query, { ...filter, [assignment]: req.user._id }, req.user);
+  }));
   router.get('/buses/nearby', handle(async (req, res) => {
     proximity(req.query);
     return buses(res, req.query, busFilters(req.query));
@@ -75,8 +86,9 @@ export default function registryRoutes(router, { config }) {
     if (!/^\d{4}-\d\d-\d\d$/.test(day) || !Number.isFinite(+localInstant(day)) || localDay(localInstant(day)) !== day) {
       throw bad('Invalid local service date');
     }
-    const result = await list(Schedule.find({ routeId: route._id, isActive: true }), req.query,
-      { departureTime: 1, tripOrder: 1, _id: 1 });
+    const filter = { routeId: route._id, isActive: true };
+    if (req.query.busId !== undefined) filter.busId = id(req.query.busId, 'busId');
+    const result = await list(Schedule.find(filter), req.query, { departureTime: 1, tripOrder: 1, _id: 1 });
     const trips = await ScheduledTrip.find({
       scheduleId: { $in: result.items.map(({ _id }) => _id) }, isActive: true,
       scheduledDepartureAt: { $gte: localInstant(day), $lt: localInstant(nextDay(day)) }

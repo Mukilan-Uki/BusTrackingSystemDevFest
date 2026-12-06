@@ -118,6 +118,7 @@ export async function haltArrivals(stop, config, now = new Date()) {
     const arrival = result.arrivals.find(({ stopId }) => sameId(stopId, stop._id));
     if (!arrival || arrival.verificationStatus === 'timetable_estimate') return null;
     return { ...arrival, ...await crowdSnapshot(bus, now),
+      bus: { _id: bus._id, busNumber: bus.busNumber },
       route: { name: route.name, routeNumber: route.routeNumber } };
   }))).filter(Boolean);
   const byBus = new Map(buses.map((bus) => [String(bus._id), bus]));
@@ -132,7 +133,8 @@ export async function haltArrivals(stop, config, now = new Date()) {
     const estimatedArrivalAt = new Date(+(trip.actualDepartureAt ?? trip.scheduledDepartureAt) + offset * minute);
     if (+estimatedArrivalAt < +now) return [];
     return [{ ...timetableEvidence(trip, now), tripId: trip._id, routeId: trip.routeId, stopId: stop._id,
-      busId: trip.busId ?? null, busNumber: bus?.busNumber ?? null, route: { name: route.name, routeNumber: route.routeNumber },
+      busId: trip.busId ?? null, busNumber: bus?.busNumber ?? null,
+      bus: bus ? { _id: bus._id, busNumber: bus.busNumber } : null, route: { name: route.name, routeNumber: route.routeNumber },
       estimatedArrivalAt, etaMinutes: Math.ceil((+estimatedArrivalAt - +now) / minute) }];
   });
   return [...live, ...timetable].sort((a, b) => +a.estimatedArrivalAt - +b.estimatedArrivalAt ||
@@ -140,13 +142,17 @@ export async function haltArrivals(stop, config, now = new Date()) {
 }
 
 export function incidentSummary(item) {
-  const { _id, busId, routeId, type, source, severity, status, createdAt, updatedAt, signalStatus, isSimulation } = item;
-  return { _id, busId, routeId, type, source, severity, status, createdAt, updatedAt, signalStatus, isSimulation };
+  const { _id, busId, routeId, type, source, severity, status, createdAt, updatedAt, signalStatus, isSimulation, isExample } = item;
+  return { _id, busId, routeId, type, source, severity, status, createdAt, updatedAt, signalStatus, isSimulation, isExample };
+}
+
+function signalKey(bus, type) {
+  return `bus:${bus._id}:${bus.isSimulation ? 'simulation' : 'service'}:${type}`;
 }
 
 export async function setSignal(bus, type, description, publish) {
-  const dedupeKey = `bus:${bus._id}:${type}`;
-  const body = { dedupeKey, busId: bus._id, routeId: bus.routeId, isSimulation: bus.isSimulation, type,
+  const dedupeKey = signalKey(bus, type);
+  const body = { dedupeKey, busId: bus._id, routeId: bus.routeId, isSimulation: bus.isSimulation, isExample: bus.isExample, type,
     source: 'system', severity: 'medium', description, signalStatus: 'unverified', status: 'open' };
   let result;
   try {
@@ -156,21 +162,49 @@ export async function setSignal(bus, type, description, publish) {
     if (error.code === 11000) return;
     throw error;
   }
-  if (!result.lastErrorObject.updatedExisting) await publish('incident:new', incidentSummary(result.value));
+  if (result.lastErrorObject.updatedExisting) return false;
+  await publish('incident:new', incidentSummary(result.value));
+  return true;
 }
 
 async function closeSignal(bus, type, publish) {
   const incident = await Incident.findOneAndUpdate({
-    dedupeKey: `bus:${bus._id}:${type}`, source: 'system', status: 'open'
+    dedupeKey: signalKey(bus, type), source: 'system', status: 'open'
   }, { $set: { status: 'resolved', resolvedAt: new Date(), resolutionNotes: 'Telemetry signal cleared' },
     $unset: { dedupeKey: 1 } }, { new: true });
   if (incident) await publish('incident:updated', incidentSummary(incident));
+}
+
+async function verifyGpsDeparture(bus, route, publish, now) {
+  if (bus.isSimulation || !['driver', 'conductor'].includes(bus.locationSource) || (bus.speedKmh ?? 0) < 5) return;
+  const origin = await Stop.findById(route.stops[0].stopId).select('location').lean();
+  if (!origin?.location || distanceKm(origin.location.coordinates, bus.latestLocation.coordinates) < 0.15) return;
+  const prior = await GPSLog.findOne({ busId: bus._id, routeId: route._id, source: { $in: ['driver', 'conductor'] },
+    recordedAt: { $lt: bus.locationRecordedAt, $gte: new Date(+bus.locationRecordedAt - 3 * minute) }
+  }).sort({ recordedAt: -1 }).lean();
+  if (!prior || distanceKm(origin.location.coordinates, prior.location.coordinates) > 0.12) return;
+  const trip = await ScheduledTrip.findOneAndUpdate({
+    busId: bus._id, routeId: route._id, isActive: true, departureStatus: 'scheduled',
+    scheduledDepartureAt: { $gte: new Date(+bus.locationRecordedAt - 30 * minute),
+      $lte: new Date(+bus.locationRecordedAt + 10 * minute) }
+  }, { $set: { departureStatus: 'departed', departureSource: 'gps_rule', isSimulation: false,
+    lastVerifiedAt: now, actualDepartureAt: bus.locationRecordedAt } },
+  { new: true, sort: { scheduledDepartureAt: 1, _id: 1 } });
+  if (trip) await resolveDepartureRisk(trip._id, publish, now);
+}
+
+async function resolveDepartureRisk(tripId, publish, now) {
+  const risk = await Incident.findOneAndUpdate({
+    scheduledTripId: tripId, type: 'last_bus_risk', status: activeIncident
+  }, { $set: { status: 'resolved', resolvedAt: now, resolutionNotes: 'Departure confirmed' } }, { new: true });
+  if (risk) await publish('incident:updated', incidentSummary(risk));
 }
 
 async function evaluateMovement(bus, route, config, publish, now) {
   if (verification(bus, now, config.gpsLossSeconds).freshness.state !== 'fresh') return;
   if (bus.locationSource === 'passenger_copilot') return;
   await closeSignal(bus, 'gps_loss', publish);
+  await verifyGpsDeparture(bus, route, publish, now);
   const line = await routeLine(route);
   const progress = project(bus.latestLocation.coordinates, line);
   if (line.length > 1 && progress.distance > 0.7) await setSignal(bus, 'route_deviation', 'Bus position is outside the route corridor', publish);
@@ -204,12 +238,12 @@ export async function scanGpsLoss(config, publish, now = new Date()) {
     locationSource: { $in: ['driver', 'conductor', 'simulator'] }
   }).lean().cursor();
   for await (const bus of buses) {
-    await setSignal(bus, 'gps_loss', 'Accepted GPS updates stopped arriving', publish);
-    await publish('bus:verification', busLocation(bus, now, config.gpsLossSeconds));
+    const opened = await setSignal(bus, 'gps_loss', 'Accepted GPS updates stopped arriving', publish);
+    if (opened) await publish('bus:verification', busLocation(bus, now, config.gpsLossSeconds));
   }
 }
 
-export async function ingest({ busId, body, user, simulator, config, publish, now = new Date() }) {
+export async function ingest({ busId, body, user, simulator, config, publish, now = new Date(), resetPosition = false }) {
   const ping = parsePing(body, now);
   let source = simulator ? 'simulator' : user?.role;
   if (source === 'passenger') source = 'passenger_copilot';
@@ -246,8 +280,14 @@ export async function ingest({ busId, body, user, simulator, config, publish, no
         throw bad('Co-pilot ping is outside the selected bus route corridor');
       }
     }
-    if (!(simulator && !bus.isSimulation) && !(!simulator && bus.isSimulation)) checkMovement(bus, ping, source, now, config);
+    if (!(simulator && resetPosition) && Boolean(simulator) === bus.isSimulation) checkMovement(bus, ping, source, now, config);
+    if (bus.locationRecordedAt && +ping.recordedAt <= +bus.locationRecordedAt) {
+      throw conflict('Ping is older than or equal to the latest location');
+    }
     const isSimulation = Boolean(simulator);
+    const reactivated = ['driver', 'conductor'].includes(source) && bus.currentStatus === 'offline' &&
+      +now - +ping.recordedAt <= config.gpsLossSeconds * 1000;
+    if (reactivated) bus.currentStatus = 'active';
     bus.set({
       latestLocation: ping.location, locationRecordedAt: ping.recordedAt, locationSource: source, isSimulation,
       speedKmh: ping.speedKmh, heading: ping.heading
@@ -255,7 +295,7 @@ export async function ingest({ busId, body, user, simulator, config, publish, no
     await bus.save({ session });
     await GPSLog.create([{ ...ping, busId: bus._id, routeId: bus.routeId, source, isSimulation,
       receivedAt: now, contributorId: user?._id }], { session });
-    return { bus: bus.toObject(), route, duplicate: false };
+    return { bus: bus.toObject(), route, duplicate: false, reactivated };
   });
   const locationView = busLocation(result.bus, now, config.gpsLossSeconds);
   if (!result.duplicate) {
@@ -263,6 +303,8 @@ export async function ingest({ busId, body, user, simulator, config, publish, no
     try {
       await publish('bus:location', locationView);
       await publish('bus:verification', locationView);
+      if (result.reactivated) await publish('bus:status', { busId: result.bus._id, routeId: result.route._id,
+        currentStatus: result.bus.currentStatus, isSimulation: false });
       await evaluateMovement(result.bus, result.route, config, publish, now);
       await publish('bus:eta', await busEta(result.bus, result.route, config, now));
     } catch (error) {
@@ -300,9 +342,7 @@ export async function updateDeparture(tripId, body, { user, publish, simulator =
     return item.toObject();
   });
   if (status === 'departed' && !simulator) {
-    const risk = await Incident.findOneAndUpdate({ scheduledTripId: trip._id, type: 'last_bus_risk', status: activeIncident },
-      { $set: { status: 'resolved', resolvedAt: now, resolutionNotes: 'Departure confirmed' } }, { new: true });
-    if (risk) await publish('incident:updated', incidentSummary(risk));
+    await resolveDepartureRisk(trip._id, publish, now);
   }
   return trip;
 }

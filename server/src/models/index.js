@@ -93,7 +93,7 @@ export const Incident = make('Incident', {
   severity: choice(severities, 'low'), location: point, status: choice(incidentStatuses, 'open'),
   aiSummary: str(false, 2000), resolutionNotes: str(false, 2000), resolvedAt: date(),
   signalStatus: { type: String, enum: ['unverified', 'confirmed', 'predicted_risk', 'timetable_only', 'unknown'] },
-  isSimulation: example
+  isSimulation: example, isExample: example
 }, [[{ dedupeKey: 1 }, { sparse: true, unique: true }], [{ status: 1, createdAt: -1 }],
   [{ busId: 1, createdAt: -1 }], [{ feedbackId: 1 }, { sparse: true, unique: true }]]);
 export const CrowdReport = make('CrowdReport', {

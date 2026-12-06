@@ -22,7 +22,9 @@ export function loadConfig(env = process.env) {
   if (!/^[1-9]\d*[smhd]$/.test(jwtExpiresIn)) throw new Error('Invalid JWT_EXPIRES_IN');
   return {
     port: positive('PORT', 5000, 65535), uri: env.MONGODB_URI, jwtSecret: env.JWT_SECRET,
-    jwtExpiresIn, origins, production: env.NODE_ENV === 'production',
+    jwtExpiresIn, origins,
+    proxyHops: env.TRUST_PROXY_HOPS === undefined || env.TRUST_PROXY_HOPS === '0' ? 0 : positive('TRUST_PROXY_HOPS', 0, 10),
+    production: env.NODE_ENV === 'production',
     geminiKey: env.GEMINI_API_KEY, geminiModel: env.GEMINI_MODEL || 'gemini-2.5-flash',
     imageEnabled: env.GEMINI_IMAGE_RETENTION_REVIEWED === 'true',
     weatherEnabled: env.WEATHER_ENABLED === 'true', weatherInterval: positive('WEATHER_INTERVAL_MS', 900000),

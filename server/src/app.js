@@ -8,14 +8,20 @@ import registryRoutes from './routes/registry.js';
 import trackingRoutes from './routes/tracking.js';
 import reportRoutes from './routes/reports.js';
 import aiRoutes from './routes/ai.js';
+import operationRoutes from './routes/operations.js';
+import simulatorRoutes from './routes/simulator.js';
+import { createSimulator } from './simulator/simulator.js';
 
 export function createApp(config, services = {}) {
   const app = express();
   const auth = createAuth(config);
   const router = express.Router();
   const context = { publish: async () => {}, ...services, config, auth };
+  const simulator = createSimulator(config, context.publish);
+  context.simulator = simulator;
   app.disable('x-powered-by');
   app.set('query parser', 'simple');
+  if (config.proxyHops) app.set('trust proxy', config.proxyHops);
   app.use(helmet());
   app.use(cors({ origin: (origin, cb) => {
     if (!origin || config.origins.includes(origin)) return cb(null, true);
@@ -30,8 +36,10 @@ export function createApp(config, services = {}) {
   trackingRoutes(router, context);
   reportRoutes(router, context);
   aiRoutes(router, context);
+  operationRoutes(router, context);
+  simulatorRoutes(router, context);
   app.use('/api/v1', router);
   app.use((_req, _res, next) => next(missing('Endpoint')));
   app.use(errorHandler);
-  return { app, auth };
+  return { app, auth, simulator };
 }

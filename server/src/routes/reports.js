@@ -1,7 +1,7 @@
-import { Bus, CrowdReport, Incident, Route, RouteHazard, ServiceFeedback, Stop, hazardTypes, incidentStatuses,
+import { CrowdReport, Incident, Route, RouteHazard, ServiceFeedback, Stop, hazardTypes, incidentStatuses,
   incidentTypes, severities, crowdLevels } from '../models/index.js';
 import { operations, reporters } from '../middleware/auth.js';
-import { bad, conflict, fields, handle, id, limit, list, location, missing, numeric, ok, oneOf,
+import { bad, conflict, fields, handle, id, limit, list, location, numeric, ok, oneOf,
   record, string, windowFilter } from '../middleware/http.js';
 import { incidentSummary } from '../services/tracking.js';
 import { validateTransportReferences, crowdSnapshot } from '../services/registry.js';
@@ -133,8 +133,6 @@ export default function reportRoutes(router, { auth, publish }) {
       record(Stop, id(req.query.destinationStopId, 'destinationStopId'), { isActive: true })
     ]);
     const incidentId = req.query.incidentId === undefined ? undefined : id(req.query.incidentId, 'incidentId');
-    const result = await rescueOptions(origin, destination, incidentId, publish);
-    if (!result) throw missing('Rescue plan');
-    ok(res, result);
+    ok(res, await rescueOptions(origin, destination, incidentId, publish));
   }));
 }

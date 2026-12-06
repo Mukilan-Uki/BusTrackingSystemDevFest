@@ -1,7 +1,7 @@
 import { transaction } from '../config/transaction.js';
 import { AlertSubscription, Bus, CrowdReport, GPSLog, Route, Stop, crowdLevels, statuses } from '../models/index.js';
 import { assertAssigned, operations, staff } from '../middleware/auth.js';
-import { fields, handle, id, limit, list, missing, numeric, ok, oneOf, pagination, record, windowFilter } from '../middleware/http.js';
+import { bad, fields, forbidden, handle, id, limit, list, missing, numeric, ok, oneOf, pagination, record, windowFilter } from '../middleware/http.js';
 import { crowdSnapshot, verification } from '../services/registry.js';
 import { busEta, haltArrivals, ingest, setSignal, updateDeparture } from '../services/tracking.js';
 import { checkIn, currentAlerts, subscribe } from '../services/passengers.js';
@@ -75,7 +75,10 @@ export default function trackingRoutes(router, { config, auth, publish }) {
     ok(res, result);
   }));
   router.post('/trips/:id/departure', telemetryLimit, auth.require(...staff, ...operations), handle(async (req, res) => {
-    ok(res, await updateDeparture(req.params.id, req.body, { user: req.user, publish }));
+    const simulator = req.query.simulation === 'true';
+    if (req.query.simulation !== undefined && !simulator) throw bad('Invalid simulation flag');
+    if (simulator && (!config.simulatorEnabled || req.user.role !== 'admin')) throw forbidden();
+    ok(res, await updateDeparture(req.params.id, req.body, { user: req.user, publish, simulator }));
   }));
   router.get('/stops/:id/arrivals', handle(async (req, res) => {
     const stop = await record(Stop, req.params.id, { isActive: true });

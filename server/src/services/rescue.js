@@ -39,7 +39,7 @@ export async function monitorLastBus(config, publish, now = new Date()) {
     const event = {
       busId: trip.busId, routeId: trip.routeId, scheduledTripId: trip._id,
       type: 'last_bus_risk', severity: cancelled ? 'high' : 'medium', source: 'system', signalStatus,
-      isSimulation: Boolean(trip.isSimulation), description: cancelled ? 'Final departure was cancelled' :
+      isSimulation: Boolean(trip.isSimulation), isExample: Boolean(trip.isExample), description: cancelled ? 'Final departure was cancelled' :
         'Final departure lacks current verification'
     };
     let risk;
@@ -86,7 +86,7 @@ export async function rescueOptions(origin, destination, incidentId, publish, no
   const latest = new Date(+now - 4 * 60 * minute);
   const services = await ScheduledTrip.find({
     _id: { $ne: incident.scheduledTripId }, isActive: true, isExample: false, isSimulation: false,
-    departureStatus: 'departed', lastVerifiedAt: { $gte: latest }, actualDepartureAt: { $gte: latest, $lte: now }
+    departureStatus: 'departed', departureSource: { $in: ['driver', 'conductor', 'gps_rule', 'authority'] }, lastVerifiedAt: { $gte: latest }, actualDepartureAt: { $gte: latest, $lte: now }
   }).lean();
   const routeIds = [...new Set(services.map(({ routeId }) => String(routeId)))];
   const [routes, tables] = await Promise.all([

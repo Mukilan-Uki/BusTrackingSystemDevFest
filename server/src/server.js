@@ -12,7 +12,7 @@ async function start() {
   const topology = await mongoose.connection.db.admin().command({ hello: 1 });
   if (!topology.setName && topology.msg !== 'isdbgrid') throw new Error('Use a MongoDB replica set or sharded cluster');
   await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
-  const { app, auth } = createApp(config, { publish: (...args) => realtime.publish(...args) });
+  const { app, auth, simulator } = createApp(config, { publish: (...args) => realtime.publish(...args) });
   const server = http.createServer(app);
   const realtime = attachSockets(server, auth, config);
   await new Promise((resolve, reject) => {
@@ -23,7 +23,7 @@ async function start() {
   console.log(`BusMind SL server listening on port ${config.port}`);
   function shutdown() {
     const timeout = setTimeout(() => process.exit(1), 10000).unref();
-    void Promise.all([stopJobs(), realtime.stop()]).then(async () => {
+    void Promise.all([stopJobs(), simulator.stop(), realtime.stop()]).then(async () => {
       await mongoose.disconnect();
       clearTimeout(timeout);
     });

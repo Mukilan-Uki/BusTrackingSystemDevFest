@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import http from 'node:http';
+import net from 'node:net';
+import { once } from 'node:events';
+import { execFile, spawn } from 'node:child_process';
+import { promisify } from 'node:util';
+import { setTimeout as delay } from 'node:timers/promises';
 import { randomBytes } from 'node:crypto';
 import mongoose from 'mongoose';
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core';
@@ -102,6 +107,8 @@ test('health, registration, login, sanitized profile, input and CORS', async () 
 
 test('registry, multilingual journeys, fare provenance and nearby endpoints', async () => {
   assert.equal((await request(`/buses/${bus._id}`)).data.driverId, undefined);
+  assert.equal((await request('/buses?assigned=true')).status, 401);
+  assert.equal((await request('/buses?assigned=true', { token: driver })).data.items[0].gpsSharingAllowed, true);
   const journey = await request('/journeys/search?origin=Arambaya&destination=Mudivu&language=ta');
   assert.equal(journey.data.journeys[0].fareLkr, 75);
   assert.equal(journey.data.journeys[0].legs[0].fare.isOfficial, false);
@@ -224,4 +231,160 @@ test('assistant uses read-only tool records and provider errors are generic', as
   const unavailable = await request('/ai/classify-incident', { method: 'POST', token: passenger, body: { description: 'Delay' } });
   assert.equal(unavailable.status, 503);
   assert.ok(!JSON.stringify(unavailable).includes('internal provider details'));
+});
+
+test('admin registry validation and dashboard enforce current roles', async () => {
+  assert.equal((await request('/dashboard/overview', { token: passenger })).status, 403);
+  assert.equal((await request('/dashboard/overview', { token: admin })).status, 200);
+  const fields = { serviceType: 'private', stages: [{ stage: 2, fareLkr: 45 }, { stage: 3, fareLkr: 75 }], sourceLabel: 'Fixture fares',
+    effectiveFrom: '2026-01-01T00:00:00Z' };
+  const submit = (body) => request('/admin/fares', { method: 'POST', token: admin, body });
+  assert.equal((await submit({ ...fields, isOfficial: true, isExample: true })).status, 400);
+  assert.equal((await submit(fields)).status, 201);
+  assert.equal((await request(`/admin/buses/${bus._id}`, { method: 'PATCH', token: admin,
+    body: { latestLocation: point(79.85) } })).status, 400);
+  assert.equal((await request('/admin/users', { token: admin })).data.items.some((user) => user.passwordHash), false);
+
+  const newSchedule = await request('/admin/schedules', { method: 'POST', token: admin, body: {
+    routeId: String(route._id), busId: String(bus._id), departureTime: '12:30',
+    operatingDays: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], tripOrder: 12,
+    estimatedDurationMinutes: 15, isExample: true
+  } });
+  assert.equal(newSchedule.status, 201, JSON.stringify(newSchedule));
+  assert.ok(await ScheduledTrip.exists({ scheduleId: newSchedule.data._id, isActive: true }));
+  assert.equal((await request(`/admin/schedules/${newSchedule.data._id}`, {
+    method: 'PATCH', token: admin, body: { isActive: false }
+  })).status, 200);
+  assert.ok(!(await ScheduledTrip.exists({ scheduleId: newSchedule.data._id, isActive: true })));
+});
+
+test('feedback escalation remains linked and idempotent', async () => {
+  const report = await request('/feedback', { token: passenger, method: 'POST', body: { rating: 2, comment: 'Late dispatch' } });
+  assert.equal(report.status, 201);
+  const body = { status: 'reviewed', escalate: { type: 'delay', description: 'Dispatch delay under review' } };
+  const options = { method: 'PATCH', body, token: admin };
+  const path = `/dashboard/feedback/${report.data._id}`;
+  const first = await request(path, options);
+  assert.equal(first.status, 200, JSON.stringify(first));
+  assert.equal((await request(path, options)).data.incidentId, first.data.incidentId);
+});
+
+test('simulator handles protected fault scenarios and preserves telemetry provenance', async () => {
+  const command = (action, body, token = admin) => request(`/simulator/${action}`, { method: 'POST', body, token });
+  assert.equal((await command('start', {}, passenger)).status, 403);
+  const started = await command('start', { busIds: [String(bus._id)] });
+  assert.equal(started.data?.state, 'running', JSON.stringify(started));
+  const location = await request(`/buses/${bus._id}/location`);
+  assert.equal(location.data.isSimulation, true);
+  assert.equal(location.data.verificationStatus, 'unknown');
+  for (const type of ['deviation', 'stoppage', 'gps_loss', 'short_turn', 'breakdown', 'clear']) {
+    const result = await command('events', { busId: String(bus._id), type });
+    assert.equal(result.status, 200, JSON.stringify(result));
+  }
+  assert.equal((await command('pause', {})).data.state, 'paused');
+  assert.equal((await command('resume', {})).data.state, 'running');
+  assert.equal((await command('reset', {})).data.state, 'idle');
+  assert.equal((await request(`/buses/${bus._id}/location`)).data.location, null);
+  assert.ok(await GPSLog.exists({ busId: bus._id, source: 'simulator', isSimulation: true }));
+});
+
+test('rescue serves an active risk and only offers a service reachable from verified departure evidence', async () => {
+  const now = new Date();
+  const destination = await Stop.create({ name: { en: 'Rescue destination', si: 'ගමනාන්තය', ta: 'இலக்கு' },
+    location: point(79.83), province: 'Western', district: 'Colombo' });
+  const alternative = await Route.create({ routeNumber: '500', name: 'Verified alternate', operator: 'Demo',
+    province: 'Western', district: 'Colombo', serviceType: 'private', estimatedDurationMinutes: 30,
+    stops: [end, stop, destination].map((item, sequence) => ({
+      stopId: item._id, sequence, distanceFromStartKm: sequence * 3, fareStageFromStart: sequence * 3
+    })) });
+  const schedule = await Schedule.create({ routeId: alternative._id, departureTime: '18:00', operatingDays: ['thu'],
+    tripOrder: 1, estimatedDurationMinutes: 30 });
+  const risk = await Incident.create({ routeId: route._id, source: 'system', type: 'last_bus_risk',
+    description: 'Final service under review', signalStatus: 'predicted_risk' });
+  const query = `/rescue/options?originStopId=${stop._id}&destinationStopId=${destination._id}&incidentId=${risk._id}`;
+  const trip = await ScheduledTrip.create({ routeId: alternative._id, scheduleId: schedule._id,
+    scheduledDepartureAt: now, departureStatus: 'departed', actualDepartureAt: now,
+    lastVerifiedAt: now, departureSource: 'simulator', isSimulation: true });
+  assert.deepEqual((await request(query)).data.options, []);
+  await ScheduledTrip.updateOne({ _id: trip._id }, { $set: { isSimulation: false, departureSource: 'authority' } });
+  const result = await request(query);
+  assert.equal(result.status, 200, JSON.stringify(result));
+  assert.equal(result.data.options[0].sourceConfidence, 'verified_departure');
+  assert.equal(result.data.options[0].legs[0].routeId, String(alternative._id));
+  assert.equal(result.data.options[0].fareLkr, 75);
+  assert.ok(result.data.options[0].estimateMinutes >= 29);
+});
+
+test('seed is idempotent and the actual Express entry point starts with MongoDB', { timeout: 25000 }, async (t) => {
+  const run = promisify(execFile);
+  const uri = replica.getUri('busmind_smoke');
+  const password = randomBytes(18).toString('hex');
+  const env = {
+    ...process.env, NODE_ENV: 'development', MONGODB_URI: uri, JWT_SECRET: config.jwtSecret,
+    WEATHER_ENABLED: 'false', SIMULATOR_ENABLED: 'false',
+    ...Object.fromEntries(['ADMIN', 'PASSENGER', 'AUTHORITY', 'DRIVER', 'CONDUCTOR'].map((role) => [
+      `SEED_${role}_PASSWORD`, password
+    ]))
+  };
+  await run(process.execPath, ['src/utils/seed.js'], { env, timeout: 12000 });
+  await run(process.execPath, ['src/utils/seed.js'], { env, timeout: 12000 });
+  const seeded = mongoose.connection.useDb('busmind_smoke');
+  assert.equal(await seeded.db.collection('users').countDocuments(), 5);
+  assert.equal(await seeded.db.collection('buses').countDocuments(), 2);
+
+  const temporary = net.createServer();
+  temporary.listen(0, '127.0.0.1');
+  await once(temporary, 'listening');
+  const { port } = temporary.address();
+  await new Promise((resolve) => temporary.close(resolve));
+  const child = spawn(process.execPath, ['src/server.js'], {
+    env: { ...env, PORT: String(port) }, stdio: ['ignore', 'pipe', 'pipe']
+  });
+  const ended = once(child, 'exit');
+  t.after(async () => {
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
+    await ended;
+  });
+  let stderr = '';
+  child.stderr.on('data', (chunk) => { stderr += chunk; });
+  const root = `http://127.0.0.1:${port}`;
+  let ready;
+  for (let attempt = 0; attempt < 80 && child.exitCode === null; attempt++) {
+    ready = await fetch(`${root}/health`).catch(() => null);
+    if (ready?.ok) break;
+    await delay(50);
+  }
+  assert.ok(ready?.ok, stderr);
+  const response = await fetch(`${root}/api/v1/buses`);
+  assert.equal((await response.json()).data.items.length, 2);
+  const login = await fetch(`${root}/api/v1/auth/login`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'admin@busmind.test', password })
+  });
+  assert.equal((await login.json()).data.user.role, 'admin');
+});
+
+test('buffered staff GPS stays stale and a fresh origin departure verifies the dated trip', async () => {
+  const now = new Date();
+  const tracked = await Bus.create({ busNumber: 'VERIFIED-DEMO', registrationNumber: 'V-1', operator: 'Demo',
+    driverId: bus.driverId, routeId: route._id, capacity: 40 });
+  const schedule = await Schedule.create({ routeId: route._id, busId: tracked._id, departureTime: '18:00',
+    operatingDays: ['thu'], tripOrder: 1, estimatedDurationMinutes: 15 });
+  const trip = await ScheduledTrip.create({ routeId: route._id, scheduleId: schedule._id, busId: tracked._id,
+    scheduledDepartureAt: now });
+  const send = (token, path, body) => request(path, { method: 'POST', token, body });
+  const path = `/buses/${tracked._id}/location`;
+  const first = await send(driver, path, { pingId: 'buffered', location: point(79.85), speedKmh: 1,
+    recordedAt: new Date(+now - 120000).toISOString() });
+  assert.equal(first.status, 201, JSON.stringify(first));
+  assert.equal(first.data.freshness.state, 'stale');
+  assert.equal(first.data.verificationStatus, 'unknown');
+  const departure = await send(driver, path, { pingId: 'departure', location: point(79.852), speedKmh: 20,
+    recordedAt: now.toISOString() });
+  assert.equal(departure.status, 201, JSON.stringify(departure));
+  assert.equal((await ScheduledTrip.findById(trip._id)).departureSource, 'gps_rule');
+  const copilot = await send(passenger, '/telemetry/copilot', {
+    busId: String(tracked._id), consent: true, pingId: 'crowd', location: point(79.852), recordedAt: new Date().toISOString()
+  });
+  assert.equal(copilot.status, 409);
 });
