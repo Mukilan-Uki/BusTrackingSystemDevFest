@@ -5,12 +5,13 @@ import { createAuth } from './middleware/auth.js';
 import { errorHandler, forbidden, missing } from './middleware/http.js';
 import authRoutes from './routes/auth.js';
 import registryRoutes from './routes/registry.js';
+import trackingRoutes from './routes/tracking.js';
 
 export function createApp(config, services = {}) {
   const app = express();
   const auth = createAuth(config);
   const router = express.Router();
-  const context = { ...services, config, auth };
+  const context = { publish: async () => {}, ...services, config, auth };
   app.disable('x-powered-by');
   app.set('query parser', 'simple');
   app.use(helmet());
@@ -24,6 +25,7 @@ export function createApp(config, services = {}) {
   }));
   authRoutes(router, context);
   registryRoutes(router, context);
+  trackingRoutes(router, context);
   app.use('/api/v1', router);
   app.use((_req, _res, next) => next(missing('Endpoint')));
   app.use(errorHandler);
