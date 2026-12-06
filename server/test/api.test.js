@@ -4,16 +4,21 @@ import http from 'node:http';
 import { randomBytes } from 'node:crypto';
 import mongoose from 'mongoose';
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core';
+import sharp from 'sharp';
 import { io } from 'socket.io-client';
 import { createApp } from '../src/app.js';
 import { attachSockets } from '../src/sockets/index.js';
-import { Bus, FareTable, Route, Stop, User, GPSLog } from '../src/models/index.js';
+import { Bus, FareTable, Route, Stop, User, GPSLog, Incident, Schedule, ScheduledTrip, RouteHazard } from '../src/models/index.js';
+
+import { monitorLastBus } from '../src/services/rescue.js';
+import { scanWeather } from '../src/services/hazards.js';
+import { materializeTrips } from '../src/services/registry.js';
 
 let replica, realtime, base, driver, admin, passenger, route, bus, stop, end;
 const config = {
   origins: ['http://localhost:5173'], jwtSecret: randomBytes(32).toString('hex'), jwtExpiresIn: '1h',
   gpsLossSeconds: 60, stoppageMinutes: 10, simulatorEnabled: true, simulatorInterval: 4000,
-  lastBusStart: '18:30', lastBusGrace: 15
+  lastBusStart: '18:30', lastBusGrace: 15, imageEnabled: true
 };
 const point = (longitude, latitude = 6.9) => ({ type: 'Point', coordinates: [longitude, latitude] });
 const options = { binary: { version: '8.0.16' } };
@@ -23,7 +28,21 @@ before(async () => {
   replica = await MongoMemoryReplSet.create(options);
   await mongoose.connect(replica.getUri());
   await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
-  const { app, auth } = createApp(config, { publish: (...args) => realtime.publish(...args) });
+  const aiProvider = async ({ contents }) => {
+    if (contents[0]?.parts?.[1]?.inlineData) {
+      const { data } = contents[0].parts[1].inlineData;
+      const metadata = await sharp(Buffer.from(data, 'base64')).metadata();
+      assert.equal(metadata.exif, undefined);
+      return { text: JSON.stringify({ busNumber: 'DEMO-1', routeNumber: '138' }) };
+    }
+    if (Array.isArray(contents) && contents.length === 1) {
+      const functionCall = { name: 'routes', args: { query: '138' } };
+      return { functionCalls: [functionCall], candidates: [{ content: { role: 'model', parts: [{ functionCall }] } }] };
+    }
+    if (Array.isArray(contents)) return { text: 'Route 138 is in the registry.' };
+    throw new Error('internal provider details');
+  };
+  const { app, auth } = createApp(config, { publish: (...args) => realtime.publish(...args), aiProvider });
   const server = http.createServer(app);
   realtime = attachSockets(server, auth, config);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -126,4 +145,83 @@ test('halt check-in retry is aggregate-only, with explicit rescue consent', asyn
   assert.equal(cancelled.data.sessionHash, undefined);
   assert.equal((await request('/rescue/opt-ins', { method: 'POST', token: passenger,
     body: { stopId: String(stop._id), rescueOptIn: false } })).status, 400);
+});
+
+test('reports preserve private details and authority review controls status', async () => {
+  const created = await request('/incidents', { method: 'POST', token: passenger, body: {
+    busId: String(bus._id), type: 'unsafe_driving', description: 'Private reporter text'
+  } });
+  assert.equal(created.status, 201, JSON.stringify(created));
+  const path = `/incidents/${created.data._id}`;
+  assert.equal((await request(path)).data.description, undefined);
+  assert.equal((await request(path, { token: admin })).data.description, 'Private reporter text');
+  const body = { status: 'resolved', resolutionNotes: 'Reviewed with operations', severity: 'medium' };
+  assert.equal((await request(`${path}/status`, { method: 'PATCH', token: driver, body })).status, 403);
+  assert.equal((await request(`${path}/status`, { method: 'PATCH', token: admin, body })).data.status, 'resolved');
+  assert.equal((await request('/hazard-reports', { method: 'POST', token: passenger, body: {
+    type: 'flood', location: point(79.85), description: 'Road water reported'
+  } })).data.status, 'unverified');
+  assert.equal((await request(`/routes/${route._id}/hazards`)).data.items[0].source, 'passenger');
+});
+
+test('dated schedules and last-bus risk use Colombo service day, deduplicate, and close after verification', async () => {
+  const clock = new Date('2026-01-15T14:00:00Z');
+  await Schedule.create({
+    departureTime: '18:30', operatingDays: ['thu'], tripOrder: 1,
+    routeId: route._id, busId: bus._id, estimatedDurationMinutes: 15, isExample: true
+  });
+  await materializeTrips(clock);
+  const trip = await ScheduledTrip.findOne({ routeId: route._id }).lean();
+  assert.equal(trip.scheduledDepartureAt.toISOString(), '2026-01-15T13:00:00.000Z');
+  const events = [];
+  const publish = (event) => events.push(event);
+  await monitorLastBus(config, publish, clock);
+  await monitorLastBus(config, publish, clock);
+  assert.equal(await Incident.countDocuments({ scheduledTripId: trip._id, type: 'last_bus_risk' }), 1);
+  assert.deepEqual(events, ['rescue:risk']);
+  const updated = await request(`/trips/${trip._id}/departure`, { method: 'POST', token: admin, body: { departureStatus: 'departed' } });
+  assert.equal(updated.status, 200);
+  assert.equal((await Incident.findOne({ scheduledTripId: trip._id })).status, 'resolved');
+});
+
+test('weather reports heavy-rain model provenance and clears after a newer signal', async () => {
+  const now = new Date('2026-01-15T14:00:00Z');
+  const capture = [];
+  const fake = (time, heavy) => async () => ({ ok: true, json: async () => ({
+    current: { time, weather_code: heavy ? 65 : 0, precipitation: heavy ? 4 : 0 }
+  }) });
+  await scanWeather((event) => capture.push(event), fake('2026-01-15T14:00', true), now);
+  assert.ok(await RouteHazard.exists({ routeId: route._id, type: 'heavy_rain', source: 'weather_api', status: 'active' }));
+  await scanWeather((event) => capture.push(event), fake('2026-01-15T14:15', false), new Date(+now + 900000));
+  assert.ok(!(await RouteHazard.exists({ routeId: route._id, type: 'heavy_rain', status: 'active' })));
+  assert.ok(capture.includes('hazard:new') && capture.includes('hazard:cleared'));
+});
+
+test('image identification validates decoded upload and leaves GPS intact', async () => {
+  const image = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#222222' } })
+    .withMetadata({ orientation: 6 }).jpeg().toBuffer();
+  const form = (bytes) => {
+    const input = new FormData();
+    input.append('image', new Blob([bytes], { type: 'image/jpeg' }), 'test.jpg');
+    input.append('language', 'en');
+    return input;
+  };
+  const before = await GPSLog.countDocuments();
+  const result = await request('/ai/identify-bus-image', { method: 'POST', body: form(image) });
+  assert.equal(result.status, 200, JSON.stringify(result));
+  assert.equal(result.data.matchStatus, 'matched');
+  assert.equal(result.data.candidates[0].busId, String(bus._id));
+  assert.equal(result.data.applicationImageRetained, false);
+  assert.equal((await request('/ai/identify-bus-image', { method: 'POST', body: form('video') })).status, 400);
+  assert.equal((await request('/ai/identify-bus-image', { method: 'POST', body: form(Buffer.alloc(5 * 1024 * 1024 + 1)) })).status, 400);
+  assert.equal(await GPSLog.countDocuments(), before);
+});
+
+test('assistant uses read-only tool records and provider errors are generic', async () => {
+  const answer = await request('/ai/assistant', { method: 'POST', body: { question: 'Where is route 138?' } });
+  assert.equal(answer.status, 200, JSON.stringify(answer));
+  assert.equal(answer.data.sources[0].result[0].routeNumber, '138');
+  const unavailable = await request('/ai/classify-incident', { method: 'POST', token: passenger, body: { description: 'Delay' } });
+  assert.equal(unavailable.status, 503);
+  assert.ok(!JSON.stringify(unavailable).includes('internal provider details'));
 });

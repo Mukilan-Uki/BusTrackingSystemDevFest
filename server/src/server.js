@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { createApp } from './app.js';
 import { loadConfig } from './config/env.js';
 import { attachSockets } from './sockets/index.js';
+import { startJobs } from './services/jobs.js';
 
 async function start() {
   const config = loadConfig();
@@ -18,10 +19,11 @@ async function start() {
     server.once('error', reject);
     server.listen(config.port, resolve);
   });
+  const stopJobs = startJobs(config, (...args) => realtime.publish(...args));
   console.log(`BusMind SL server listening on port ${config.port}`);
   function shutdown() {
     const timeout = setTimeout(() => process.exit(1), 10000).unref();
-    void realtime.stop().then(async () => {
+    void Promise.all([stopJobs(), realtime.stop()]).then(async () => {
       await mongoose.disconnect();
       clearTimeout(timeout);
     });

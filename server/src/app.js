@@ -6,6 +6,8 @@ import { errorHandler, forbidden, missing } from './middleware/http.js';
 import authRoutes from './routes/auth.js';
 import registryRoutes from './routes/registry.js';
 import trackingRoutes from './routes/tracking.js';
+import reportRoutes from './routes/reports.js';
+import aiRoutes from './routes/ai.js';
 
 export function createApp(config, services = {}) {
   const app = express();
@@ -26,6 +28,8 @@ export function createApp(config, services = {}) {
   authRoutes(router, context);
   registryRoutes(router, context);
   trackingRoutes(router, context);
+  reportRoutes(router, context);
+  aiRoutes(router, context);
   app.use('/api/v1', router);
   app.use((_req, _res, next) => next(missing('Endpoint')));
   app.use(errorHandler);
