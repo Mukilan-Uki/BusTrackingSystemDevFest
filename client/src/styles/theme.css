@@ -34,3 +34,4 @@ dialog::backdrop { background: #071d17bb; }
 .brand-word span { color: #d8ed8c; margin-left: .3rem; font-size: .7em; }
 .transport-hero { background: #14382d; color: #f9faf3; }
 .transport-hero .small { color: #d8ed8c; letter-spacing: .08em; }
+.transport-map { height: clamp(19rem, 50vh, 34rem); border-radius: .7rem; background: #e2e9de; z-index: 0; }

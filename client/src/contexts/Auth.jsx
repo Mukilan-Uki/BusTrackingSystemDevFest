@@ -43,6 +43,7 @@ export function AuthProvider({ children }) {
           cache.setQueryData(['session-role'], user.role);
         }
         setSession(token, user);
+        return user;
       }
     } catch (error) {
       if (!signal?.aborted && token === tokenRef.current) {
