@@ -1,4 +1,7 @@
+import { randomBytes } from 'node:crypto';
 import { defineConfig } from '@playwright/test';
+
+process.env.BUSMIND_FIXTURE_PASSWORD ??= randomBytes(24).toString('hex');
 
 export default defineConfig({
   testDir: './test/browser',

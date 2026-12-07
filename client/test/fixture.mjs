@@ -10,6 +10,7 @@ const requireServer = createRequire(new URL('../../server/package.json', import.
 const { MongoMemoryReplSet } = requireServer('mongodb-memory-server-core');
 const mongoose = requireServer('mongoose');
 const roles = ['passenger', 'driver', 'conductor', 'authority', 'admin'];
+if (!process.env.BUSMIND_FIXTURE_PASSWORD) throw new Error('Launch the fixture through Playwright.');
 const replica = await MongoMemoryReplSet.create({ binary: { version: '8.0.16' } });
 const port = Number(process.env.BUSMIND_TEST_PORT ?? 5500);
 const config = {
@@ -19,7 +20,7 @@ const config = {
 };
 const seedEnv = {
   ...process.env, NODE_ENV: 'development', MONGODB_URI: config.uri, JWT_SECRET: config.jwtSecret,
-  ...Object.fromEntries(roles.map((role) => ['SEED_' + role.toUpperCase() + '_PASSWORD', 'Isolated fixture password']))
+  ...Object.fromEntries(roles.map((role) => ['SEED_' + role.toUpperCase() + '_PASSWORD', process.env.BUSMIND_FIXTURE_PASSWORD]))
 };
 const serverPath = new URL('../../server/', import.meta.url);
 const seed = spawn(process.execPath, ['src/utils/seed.js'], { cwd: serverPath, env: seedEnv, stdio: 'inherit' });
