@@ -1,0 +1,42 @@
+import { expect, test } from '@playwright/test';
+import { api, login } from './helpers.js';
+
+test('simulator moves a bus and publishes live updates through the authenticated room', async ({ browser, page, request }) => {
+  test.setTimeout(60000);
+  const buses = await (await request.get(api + '/buses?q=DEMO-138')).json();
+  const bus = buses.data.items[0];
+  const tracking = await browser.newPage();
+  const frames = [];
+  tracking.on('websocket', (socket) => {
+    socket.on('framesent', ({ payload }) => frames.push(String(payload)));
+    socket.on('framereceived', ({ payload }) => frames.push(String(payload)));
+  });
+  await tracking.route('https://tile.openstreetmap.org/**', (route) => route.fulfill({ status: 204 }));
+  await login(tracking, 'passenger');
+  await tracking.goto('/track/' + bus._id);
+  await expect(tracking.getByText('Realtime connected', { exact: true })).toBeVisible();
+  await expect(tracking.getByRole('region', { name: 'Bus location' })).toBeVisible();
+  await expect(tracking.getByText(/heavy rain indicated/i).first()).toBeVisible();
+  await login(page, 'admin');
+  await page.getByText('Development simulator', { exact: true }).click();
+  await page.getByLabel('DEMO-138', { exact: true }).check();
+  await page.getByRole('button', { name: 'Start simulation' }).click();
+  await expect(page.getByText(/Simulator running/)).toBeVisible();
+  await expect(tracking.getByText('Simulated', { exact: true }).first()).toBeVisible();
+  await expect.poll(() => frames.some((frame) => frame.includes('bus:location'))).toBe(true);
+  await expect.poll(() => frames.some((frame) => frame.includes('bus:eta'))).toBe(true);
+  await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('breakdown');
+  await page.getByRole('button', { name: 'Apply scenario' }).click();
+  await expect(tracking.getByText('breakdown', { exact: true }).first()).toBeVisible();
+  await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('clear');
+  await page.getByRole('button', { name: 'Apply scenario' }).click();
+  await expect(tracking.getByText('active', { exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect(page.getByText(/Simulator paused/)).toBeVisible();
+  await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  await expect(page.getByText(/Simulator running/)).toBeVisible();
+  await page.getByRole('button', { name: 'Reset simulator', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Reset simulator', exact: true }).click();
+  await expect(tracking.getByText('No GPS position has been reported for this bus.')).toBeVisible({ timeout: 20000 });
+  await tracking.close();
+});

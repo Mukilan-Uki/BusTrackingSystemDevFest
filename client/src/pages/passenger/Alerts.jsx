@@ -21,7 +21,7 @@ export function AlertList({ items }) {
   return items.length ? <ul className="list-group list-group-flush">{items.map((item) =>
     <li key={item.eventId ?? item._id} className="list-group-item">
       <strong className="text-capitalize">{eventLabels[item.event] ?? human(item.hazardType ?? item.type)}</strong> <Evidence data={item} />
-      <p className="small mb-0">{item.description ?? human(item.status)} · {inColombo(item.occurredAt ?? item.updatedAt ?? item.observedAt)}</p>
+      <p className="small mb-0">{item.description ?? human(item.currentStatus ?? item.crowdLevel ?? item.status ?? item.busNumber ?? item.verificationStatus)} · {inColombo(item.occurredAt ?? item.updatedAt ?? item.observedAt)}</p>
     </li>)}</ul> : <Empty>No alerts to display.</Empty>;
 }
 
@@ -51,7 +51,7 @@ export default function Alerts() {
         const eventTypes = new FormData(event.currentTarget).getAll('eventType');
         if (!eventTypes.length) { setLocalError(new Error('Select at least one event type.')); return; }
         setLocalError(null);
-        subscribe.mutate({ [target.slice(0, -1) + 'Id']: selected, eventTypes });
+        subscribe.mutate({ [{ routes: 'routeId', buses: 'busId', stops: 'stopId' }[target]]: selected, eventTypes });
       }}>
         <label className="mb-2">Target type<select className="form-select" value={target} onChange={(event) => {
           setTarget(event.target.value); setSelected(''); setDisplay('');

@@ -38,6 +38,6 @@ export default function SiteLayout() {
       </nav>
     </header>
     <main id="main" tabIndex={-1} className="container-xl site-content py-4 py-lg-5"><Outlet /></main>
-    <footer className="container-xl border-top py-3 d-flex gap-3 flex-wrap"><span>BusMind SL</span><Link to="/about">{t('About')}</Link></footer>
+    <footer className="container-xl border-top py-3 d-flex gap-3 flex-wrap"><span>BusMind SL</span><Link to="/about">{t('About')}</Link><Link to="/check-in">{t('Halt check-in')}</Link><Link to="/hazards">{t('Weather and hazards')}</Link></footer>
   </>;
 }

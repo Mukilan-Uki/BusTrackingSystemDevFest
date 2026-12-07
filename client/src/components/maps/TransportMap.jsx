@@ -44,7 +44,7 @@ export default function TransportMap({ buses = [], route, hazards = [], label = 
   const geometry = useMemo(() => (route?.polyline ?? []).map(toLatLng).filter(Boolean), [route]);
   const approximate = geometry.length < 2 && stops.length >= 2;
   const line = approximate ? stops.map(({ center }) => center) : geometry;
-  const positions = [...line, ...buses.map(({ location }) => toLatLng(location)).filter(Boolean), ...(user ? [user] : [])];
+  const positions = [...line, ...hazards.map(({ location }) => toLatLng(location)).filter(Boolean), ...buses.map(({ location }) => toLatLng(location)).filter(Boolean), ...(user ? [user] : [])];
   const hasPositions = positions.length > 0;
   function locate() {
     setError(null);

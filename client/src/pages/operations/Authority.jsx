@@ -22,7 +22,7 @@ export default function Authority({ extra, explain, insights }) {
   const [tab, setTab] = useState('overview');
   const { status } = useRealtime();
   return <><h1>Transport operations</h1>
-    <p role="status">Realtime {status.toLowerCase()}</p>
+    <p role="status">Realtime {status.toLowerCase()}</p><p><Link to="/report">Submit a hazard or feedback report</Link></p>
     <Tabs label="Operational views" options={tabs} value={tab} onChange={setTab} />
     {tab === 'overview' ? <Overview /> : tab === 'fleet' ? <Fleet /> : tab === 'analytics' ? <Analytics insights={insights} />
       : <Reviews key={tab} kind={tab} explain={explain} />}

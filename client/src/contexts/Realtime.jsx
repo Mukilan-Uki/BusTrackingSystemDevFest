@@ -32,9 +32,9 @@ export function RealtimeProvider({ children }) {
       onSync: () => void cache.invalidateQueries(),
       onEvent(event, data) {
         applyEvent(cache, event, data);
-        if (/^(incident|hazard|rescue):/.test(event)) {
-          setRecent((current) => [{ event, ...data }, ...current].slice(0, 25));
-        }
+        const subject = data.busId ?? data.routeId ?? data.stopId ?? 'account';
+        const receiptKey = event.startsWith('bus:') || event === 'crowding:updated' ? event + ':' + subject : data.eventId;
+        setRecent((current) => [{ event, receiptKey, ...data }, ...current.filter((item) => item.receiptKey !== receiptKey)].slice(0, 25));
       }
     });
     setService(service);

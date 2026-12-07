@@ -6,6 +6,8 @@ const tools = [
   ['/journeys', 'Plan a journey', 'Search for direct and connecting services.'],
   ['/buses?nearby=1', 'Nearby buses', 'Search from your location or a known stop.'],
   ['/track', 'Live tracking', 'View GPS evidence and arrival estimates.'],
+  ['/check-in', 'Halt check-in', 'Scan a halt QR code or look up the stop.'],
+  ['/hazards', 'Weather and hazards', 'Review route and nearby hazards.'],
   ['/stops', 'Stops', 'Open a stop and see upcoming arrivals.'],
   ['/passenger/alerts', 'Alerts', 'Manage updates for selected services.'],
   ['/passenger/report', 'Report a problem', 'Send transport observations or feedback.'],
