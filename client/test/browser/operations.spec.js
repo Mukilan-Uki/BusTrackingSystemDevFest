@@ -3,9 +3,14 @@ import { login } from './helpers.js';
 
 test('driver and conductor can open assigned vehicles and the conductor can update occupancy', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.context().grantPermissions(['geolocation'], { origin: 'http://localhost:5173' });
+  await page.context().setGeolocation({ longitude: 79.8557, latitude: 6.9374 });
   await login(page, 'driver');
   await expect(page.getByRole('heading', { name: 'DEMO-138' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Start sharing' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Start sharing' }).click();
+  await expect(page.getByText(/^Location sent\./)).toBeVisible();
+  await page.getByRole('button', { name: 'Stop sharing' }).click();
+  await expect(page.getByText('Location sharing stopped.')).toBeVisible();
   await page.goto('/admin');
   await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible();
   await page.evaluate(() => sessionStorage.clear());

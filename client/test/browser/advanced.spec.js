@@ -38,7 +38,19 @@ test('registers, reloads a passenger session, reports an incident and checks in 
   await expect(page.getByText(/Rescue opt-in active/)).toBeVisible();
   await page.getByRole('link', { name: 'Check last-bus warnings for this halt' }).click();
   await expect(page.getByText(/Warning raised/).first()).toBeVisible();
+  await page.getByLabel('Destination halt search').fill('Rescue fixture terminal');
+  await page.getByLabel('Destination halt search').press('Enter');
+  await page.getByRole('combobox', { name: 'Destination halt', exact: true }).selectOption({ label: 'Rescue fixture terminal' });
+  await page.getByRole('button', { name: 'Find rescue options' }).click();
+  await expect(page.getByText(/Based on verified departures/).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Route 500', exact: true })).toBeVisible();
   expect(errors).toEqual([]);
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await page.goto('/passenger');
+  await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
+  await page.evaluate(() => sessionStorage.setItem('busmind.accessToken', 'invalid.fixture.token'));
+  await page.goto('/passenger');
+  await expect(page.getByText('Your session ended. Sign in again to continue.')).toBeVisible();
 });
 
 test('subscribes to a real bus and removes its alert subscription', async ({ page }) => {

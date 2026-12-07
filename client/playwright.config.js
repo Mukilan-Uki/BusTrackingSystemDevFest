@@ -12,6 +12,6 @@ export default defineConfig({
   webServer: [
     { command: 'node test/fixture.mjs', url: 'http://127.0.0.1:5500/health', timeout: 90000 },
     { command: 'npm run dev -- --host localhost --strictPort', url: 'http://localhost:5173', timeout: 60000,
-      env: { VITE_SOCKET_URL: 'http://127.0.0.1:5500', VITE_API_BASE_URL: 'http://127.0.0.1:5500/api/v1' } }
+      env: { VITE_SOCKET_URL: 'http://127.0.0.1:5500', VITE_API_BASE_URL: '/api/v1' } }
   ]
 });

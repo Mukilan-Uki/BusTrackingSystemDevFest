@@ -57,6 +57,7 @@ export function createRealtime(token, { onStatus, onRoomError, onEvent, onSync, 
   let generation = 0;
   let actions = [];
   let connectAgain = false;
+  let needsSnapshot = false;
   let retryTimer;
   let budgetTimer;
   const listeners = new Map(events.map((event) => [event, (data) => {
@@ -103,7 +104,14 @@ export function createRealtime(token, { onStatus, onRoomError, onEvent, onSync, 
       }
     } finally {
       syncInProgress = false;
-      if (connectAgain) { connectAgain = false; void syncRooms(); }
+      if (connectAgain) {
+        connectAgain = false;
+        void syncRooms();
+      } else if (needsSnapshot && !closed && socket.connected && generation === attempt) {
+        needsSnapshot = false;
+        onSync();
+        onStatus('Connected');
+      }
     }
   }
 
@@ -116,9 +124,9 @@ export function createRealtime(token, { onStatus, onRoomError, onEvent, onSync, 
     generation += 1;
     actions = [];
     joined.clear();
-    onStatus('Connected');
+    needsSnapshot = true;
+    onStatus('Synchronizing');
     queueSync();
-    onSync();
   });
   socket.on('connect_error', async (error) => {
     if (closed) return;
