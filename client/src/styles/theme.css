@@ -1,0 +1,39 @@
+:root {
+  --bs-body-color: #1e3029;
+  --bs-body-bg: #f5f4ed;
+  --bs-body-font-family: "DM Sans", system-ui, "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif;
+  --bs-link-color: #1f6349;
+  --bs-link-color-rgb: 31, 99, 73;
+  --bs-link-hover-color: #163d30;
+  --bs-primary: #255f48;
+  --bs-primary-rgb: 37, 95, 72;
+  --bs-border-color: #d9dfd7;
+}
+body { min-width: 320px; }
+.site-header { background: #12342a; }
+.site-content { min-height: 75vh; }
+.skip-link { position: absolute; z-index: 2000; background: white; padding: .5rem; }
+:focus-visible { outline: 3px solid #a36013; outline-offset: 3px; }
+.btn-primary { --bs-btn-bg: #255f48; --bs-btn-border-color: #255f48; --bs-btn-hover-bg: #173f30; --bs-btn-hover-border-color: #173f30; --bs-btn-active-bg: #173f30; --bs-btn-disabled-bg: #255f48; --bs-btn-disabled-border-color: #255f48; }
+.btn-outline-primary { --bs-btn-color: #255f48; --bs-btn-border-color: #255f48; --bs-btn-hover-bg: #255f48; --bs-btn-hover-border-color: #255f48; --bs-btn-active-bg: #255f48; --bs-btn-active-border-color: #255f48; --bs-btn-disabled-color: #255f48; --bs-btn-disabled-border-color: #255f48; }
+.navbar-dark .nav-link { --bs-nav-link-color: #dce7da; }
+.card { --bs-card-bg: #fffefa; --bs-card-border-radius: .9rem; }
+.form-panel { max-width: 36rem; }
+.toast-container { z-index: 1100; }
+dialog { max-width: min(30rem, calc(100vw - 2rem)); }
+dialog::backdrop { background: #071d17bb; }
+.brand-lockup { display: inline-flex; align-items: center; gap: .65rem; }
+.brand-symbol { position: relative; width: 27px; height: 27px; }
+.brand-symbol i, .brand-symbol b { position: absolute; display: block; border-radius: 50%; }
+.brand-symbol i { width: 10px; height: 10px; background: #d8ed8c; }
+.brand-symbol i:nth-child(1) { left: 8px; top: 1px; }
+.brand-symbol i:nth-child(2) { left: 1px; top: 12px; }
+.brand-symbol i:nth-child(3) { right: 1px; top: 12px; }
+.brand-symbol b { width: 7px; height: 7px; left: 10px; top: 12px; background: #17392e; }
+.brand-word { font-weight: 850; letter-spacing: .06em; color: #fffefa; }
+.brand-word span { color: #d8ed8c; margin-left: .3rem; font-size: .7em; }
+.transport-hero { background: #14382d; color: #f9faf3; }
+.transport-hero .small { color: #d8ed8c; letter-spacing: .08em; }
+.transport-map { height: clamp(19rem, 50vh, 34rem); border-radius: .7rem; background: #e2e9de; z-index: 0; }
+.preserve-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
+.upload-preview { max-height: 24rem; object-fit: contain; align-self: start; }
