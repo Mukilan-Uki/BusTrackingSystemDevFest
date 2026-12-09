@@ -1,9 +1,12 @@
 import bcrypt from 'bcrypt';
+import dns from 'node:dns';
+import { readFileSync } from 'node:fs';
 import mongoose from 'mongoose';
-import { loadConfig } from '../config/env.js';
+import { createMongoLookup, loadConfig } from '../config/env.js';
 import { Bus, FareTable, Route, Schedule, Stop, User, roles, weekdays } from '../models/index.js';
 import { materializeTrips } from '../services/registry.js';
 
+const colomboPrototype = JSON.parse(readFileSync(new URL('./data/colombo-prototype.json', import.meta.url), 'utf8'));
 const western = { district: 'Colombo', province: 'Western' };
 const point = (coordinates) => ({ type: 'Point', coordinates });
 const stops = [
@@ -34,7 +37,11 @@ async function seed(config) {
       throw new Error(`Set SEED_${role.toUpperCase()}_PASSWORD to a demo password of 8 to 72 bytes`);
     }
   }
-  await mongoose.connect(config.uri, { serverSelectionTimeoutMS: 5000 });
+  if (config.mongoDnsServers.length) dns.setServers(config.mongoDnsServers);
+  await mongoose.connect(config.uri, {
+    serverSelectionTimeoutMS: 5000,
+    ...(config.mongoDnsServers.length && { lookup: createMongoLookup(config.mongoDnsServers) })
+  });
   await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
   const now = new Date();
   const timestamps = { createdAt: now, updatedAt: now };
@@ -78,6 +85,41 @@ async function seed(config) {
     }
   }
 
+  const prototypeStops = new Map(await Promise.all(colomboPrototype.stops.map(async (item) => [item.code,
+    await upsert(Stop, { 'name.en': item.name.en, isExample: true }, {
+      name: item.name, aliases: item.aliases ?? [], province: item.province, district: item.district,
+      location: point(item.coordinates), isExample: true, ...timestamps
+    })
+  ])));
+  const prototypeRoutes = new Map(await Promise.all(colomboPrototype.routes.map(async (item) => [item.code,
+    await upsert(Route, { routeNumber: item.routeNumber, isExample: true }, {
+      routeNumber: item.routeNumber, name: item.name, operator: item.operator,
+      province: item.province, district: item.district, serviceType: item.serviceType,
+      estimatedDurationMinutes: item.estimatedDurationMinutes,
+      stops: item.stops.map((stop) => ({
+        stopId: prototypeStops.get(stop.stopCode)._id, sequence: stop.sequence,
+        distanceFromStartKm: stop.distanceFromStartKm, fareStageFromStart: stop.fareStageFromStart
+      })),
+      polyline: item.polyline, isExample: true, ...timestamps
+    })
+  ])));
+  const prototypeBuses = new Map(await Promise.all(colomboPrototype.buses.map(async (item) => [item.busNumber,
+    await upsert(Bus, { busNumber: item.busNumber, isExample: true }, {
+      busNumber: item.busNumber, registrationNumber: item.registrationNumber,
+      operator: item.operator, routeId: prototypeRoutes.get(item.routeCode)._id,
+      capacity: item.capacity, currentStatus: item.currentStatus, isExample: true, ...timestamps
+    })
+  ])));
+  await Promise.all(colomboPrototype.schedules.map((item) => {
+    const route = prototypeRoutes.get(item.routeCode);
+    const bus = prototypeBuses.get(item.busNumber);
+    return upsert(Schedule, { routeId: route._id, departureTime: item.departureTime, isExample: true }, {
+      routeId: route._id, busId: bus._id, departureTime: item.departureTime,
+      operatingDays: item.operatingDays, tripOrder: item.tripOrder,
+      estimatedDurationMinutes: item.estimatedDurationMinutes, isExample: true, ...timestamps
+    });
+  }));
+
   const effectiveFrom = new Date('2025-01-01T00:00:00Z');
   const sourceLabel = 'BusMind hackathon example fare table';
   await upsert(FareTable, { sourceLabel, isExample: true }, {
@@ -87,13 +129,16 @@ async function seed(config) {
   });
   await materializeTrips();
   console.log('Seeded example registry, schedules, fares and demo accounts.');
+  console.log(`Seeded ${colomboPrototype.datasetName}: ${colomboPrototype.stops.length} stops, ${colomboPrototype.routes.length} routes, ${colomboPrototype.buses.length} buses and ${colomboPrototype.schedules.length} schedules.`);
   for (const role of roles) console.log(`${role}: ${role}@busmind.test`);
 }
 
 try {
   await seed(loadConfig());
 } catch (error) {
-  console.error('Seed failed', error.name === 'Error' ? error.message : error.name);
+  const detail = String(error?.message ?? error?.name ?? 'Unknown seed error')
+    .replace(/mongodb(?:\+srv)?:\/\/[^\s/?#]+@/gi, 'mongodb://[credentials-redacted]@');
+  console.error('Seed failed', error?.name ?? 'Error', detail);
   process.exitCode = 1;
 } finally {
   await mongoose.disconnect();

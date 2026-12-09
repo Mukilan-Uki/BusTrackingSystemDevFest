@@ -1,11 +1,12 @@
 import { write, segment } from './http.js';
 
-function request(path, data, anonymous = false, signal) {
-  return write('post', '/ai/' + path, data, { timeout: 30000, anonymous, signal });
+function request(path, data, anonymous = false, signal, timeout = 30000) {
+  return write('post', '/ai/' + path, data, { timeout, anonymous, signal });
 }
 
 export const ai = {
   assistant: (data) => request('assistant', data, true),
+  journeyChat: (data, signal) => request('journey-chat', data, true, signal, 60000),
   classify: (data) => request('classify-incident', data),
   translate: (data) => request('translate-incident', data),
   explain: (id, language) => request('explain-alert/' + segment(id), { language }),

@@ -53,6 +53,7 @@ Use `npm start` for a regular startup. In production set `NODE_ENV=production`, 
 | `TRUST_PROXY_HOPS` | Trusted reverse proxies between the client and Express, for per-client rate limits. Defaults to 0. |
 | `SWAGGER_UI_ENABLED` | Optional override for Swagger UI and the served OpenAPI file. Defaults to enabled outside production and disabled in production. |
 | `MONGODB_URI` | MongoDB replica-set or sharded-cluster URI. |
+| `MONGODB_DNS_SERVERS` | Optional comma-separated DNS resolver IPs for MongoDB SRV lookups. Unset it to use the operating system resolver. |
 | `JWT_SECRET`, `JWT_EXPIRES_IN` | Server-side signing secret of at least 32 characters and token lifetime. Default lifetime is `7d`. |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Server-only provider key and model. The default is `gemini-3.5-flash-lite`. |
 | `GEMINI_IMAGE_RETENTION_REVIEWED` | Set to `true` after reviewing the Gemini project's data-use and retention settings for passenger photo uploads. |

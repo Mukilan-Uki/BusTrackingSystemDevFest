@@ -5,7 +5,7 @@ import { useAuth } from '../contexts/Auth.jsx';
 import { languages, useLanguage } from '../contexts/Language.jsx';
 import { dashboard } from '../pages/public/Account.jsx';
 
-const links = [['/journeys', 'Plan a journey'], ['/buses', 'Buses'], ['/routes', 'Routes'], ['/stops', 'Stops'], ['/track', 'Live tracking']];
+const links = [['/assistant', 'Transport assistant'], ['/journeys', 'Plan a journey'], ['/buses', 'Buses'], ['/routes', 'Routes'], ['/stops', 'Stops'], ['/track', 'Live tracking']];
 export default function SiteLayout() {
   const { user, logout, pending } = useAuth();
   const { language, setLanguage, t } = useLanguage();

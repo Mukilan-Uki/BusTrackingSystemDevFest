@@ -1,0 +1,1146 @@
+{
+"datasetName": "BusMind Colombo Prototype",
+"isExample": true,
+"stops": [
+{
+"code": "STOP-001",
+"name": {
+"en": "Fort Central Terminal",
+"si": "කොටුව මධ්‍යම බස් නැවතුම්පොළ",
+"ta": "கோட்டை மத்திய பேருந்து நிலையம்"
+},
+"aliases": ["Colombo Fort", "Central Bus Stand"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8475, 6.9344],
+"isExample": true
+},
+{
+"code": "STOP-002",
+"name": {
+"en": "Pettah Market Junction",
+"si": "පිටකොටුව වෙළඳපොළ හන්දිය",
+"ta": "புறக்கோட்டை சந்தை சந்தி"
+},
+"aliases": ["Pettah", "Gaswork Junction"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8536, 6.9368],
+"isExample": true
+},
+{
+"code": "STOP-003",
+"name": {
+"en": "Maradana Station Gate",
+"si": "මරදාන දුම්රියපොළ ගේට්ටුව",
+"ta": "மருதானை புகையிரத நிலைய வாயில்"
+},
+"aliases": ["Maradana", "Technical Junction"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8654, 6.9292],
+"isExample": true
+},
+{
+"code": "STOP-004",
+"name": {
+"en": "Borella Cross Road",
+"si": "බොරැල්ල හන්දිය",
+"ta": "பொரள்ளை சந்தி"
+},
+"aliases": ["Borella"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8781, 6.9147],
+"isExample": true
+},
+{
+"code": "STOP-005",
+"name": {
+"en": "Rajagiriya Flyover West",
+"si": "රාජගිරිය ගුවන් පාලම බටහිර",
+"ta": "இராஜகிரிய மேம்பாலம் மேற்கு"
+},
+"aliases": ["Rajagiriya"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8962, 6.9103],
+"isExample": true
+},
+{
+"code": "STOP-006",
+"name": {
+"en": "Battaramulla Administrative Hub",
+"si": "බත්තරමුල්ල පරිපාලන මධ්‍යස්ථානය",
+"ta": "பத்தரமுல்லை நிர்வாக மையம்"
+},
+"aliases": ["Battaramulla", "Sethsiripaya"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.9185, 6.9012],
+"isExample": true
+},
+{
+"code": "STOP-007",
+"name": {
+"en": "Thalawathugoda Junction",
+"si": "තලවතුගොඩ හන්දිය",
+"ta": "தலவத்துகொட சந்தி"
+},
+"aliases": ["Thalawathugoda"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.9361, 6.8784],
+"isExample": true
+},
+{
+"code": "STOP-008",
+"name": {
+"en": "Malabe Clock Tower",
+"si": "මාලඹේ ඔරලෝසු කණුව",
+"ta": "மாலபே மணிக்கூட்டு கோபுரம்"
+},
+"aliases": ["Malabe"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.9563, 6.9041],
+"isExample": true
+},
+{
+"code": "STOP-009",
+"name": {
+"en": "Kaduwela Bus Terminal",
+"si": "කඩුවෙල බස් නැවතුම්පොළ",
+"ta": "கடுவெல பேருந்து நிலையம்"
+},
+"aliases": ["Kaduwela"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.9845, 6.9329],
+"isExample": true
+},
+{
+"code": "STOP-010",
+"name": {
+"en": "Slave Island South",
+"si": "කොම්පඤ්ඤවීදිය දකුණ",
+"ta": "கொம்பனித்தெரு தெற்கு"
+},
+"aliases": ["Kompanna Veediya"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8498, 6.9215],
+"isExample": true
+},
+{
+"code": "STOP-011",
+"name": {
+"en": "Kollupitiya Station Road",
+"si": "කොල්ලුපිටිය දුම්රියපොළ පාර",
+"ta": "கொள்ளுப்பிட்டி நிலைய வீதி"
+},
+"aliases": ["Kollupitiya"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8485, 6.9114],
+"isExample": true
+},
+{
+"code": "STOP-012",
+"name": {
+"en": "Bambalapitiya Flats",
+"si": "බම්බලපිටිය මහල් නිවාස",
+"ta": "பம்பலப்பிட்டி அடுக்குமாடி"
+},
+"aliases": ["Bambalapitiya"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8551, 6.8935],
+"isExample": true
+},
+{
+"code": "STOP-013",
+"name": {
+"en": "Wellawatte Plaza",
+"si": "වැල්ලවත්ත ප්ලාසා",
+"ta": "வெள்ளவத்தை பிளாசா"
+},
+"aliases": ["Wellawatte"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8612, 6.8742],
+"isExample": true
+},
+{
+"code": "STOP-014",
+"name": {
+"en": "Dehiwala Flyover North",
+"si": "දෙහිවල ගුවන් පාලම උතුර",
+"ta": "தெஹிவளை மேம்பாலம் வடக்கு"
+},
+"aliases": ["Dehiwala"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8656, 6.8511],
+"isExample": true
+},
+{
+"code": "STOP-015",
+"name": {
+"en": "Mount Lavinia Junction",
+"si": "ගල්කිස්ස හන්දිය",
+"ta": "கல்கிசை சந்தி"
+},
+"aliases": ["Galkissa", "Mount Lavinia"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8689, 6.8304],
+"isExample": true
+},
+{
+"code": "STOP-016",
+"name": {
+"en": "Ratmalana Airport Gate",
+"si": "රත්මලාන ගුවන්තොටුපොළ ගේට්ටුව",
+"ta": "இரத்மலானை விமான நிலைய வாயில்"
+},
+"aliases": ["Ratmalana"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8742, 6.8148],
+"isExample": true
+},
+{
+"code": "STOP-017",
+"name": {
+"en": "Moratuwa Town Stand",
+"si": "මොරටුව නගර නැවතුම",
+"ta": "மொரட்டுவை நகர நிறுத்தம்"
+},
+"aliases": ["Moratuwa"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8825, 6.7731],
+"isExample": true
+},
+{
+"code": "STOP-018",
+"name": {
+"en": "Town Hall Park",
+"si": "නගර ශාලා උද්‍යානය",
+"ta": "நகர மண்டப பூங்கா"
+},
+"aliases": ["Viharamahadevi Park", "Town Hall"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8617, 6.9158],
+"isExample": true
+},
+{
+"code": "STOP-019",
+"name": {
+"en": "Thummulla Roundabout",
+"si": "තුම්මුල්ල වටරවුම",
+"ta": "தும்முல்லை சுற்றுவட்டம்"
+},
+"aliases": ["Thummulla"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8588, 6.8981],
+"isExample": true
+},
+{
+"code": "STOP-020",
+"name": {
+"en": "Havelock Town Junction",
+"si": "හැව්ලොක් ටවුන් හන්දිය",
+"ta": "ஹவ்லொக் நகர சந்தி"
+},
+"aliases": ["Havelock Town"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8659, 6.8853],
+"isExample": true
+},
+{
+"code": "STOP-021",
+"name": {
+"en": "Kirulapone Market",
+"si": "කිරුළපන වෙළඳපොළ",
+"ta": "கிருலப்பனை சந்தை"
+},
+"aliases": ["Kirulapone"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8774, 6.8789],
+"isExample": true
+},
+{
+"code": "STOP-022",
+"name": {
+"en": "Nugegoda Supermarket",
+"si": "නුගේගොඩ සුපිරි වෙළඳසැල",
+"ta": "நுகேகொடை பல்பொருள் அங்காடி"
+},
+"aliases": ["Nugegoda"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8912, 6.8685],
+"isExample": true
+},
+{
+"code": "STOP-023",
+"name": {
+"en": "Maharagama Central Stand",
+"si": "මහරගම මධ්‍යම නැවතුම",
+"ta": "மகரகம மத்திய நிறுத்தம்"
+},
+"aliases": ["Maharagama"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.9265, 6.8481],
+"isExample": true
+},
+{
+"code": "STOP-024",
+"name": {
+"en": "Kottawa Highway Interchange",
+"si": "කොට්ටාව අධිවේගී හුවමාරුව",
+"ta": "கொட்டாவ அதிவேக பரிமாற்றம்"
+},
+"aliases": ["Kottawa", "Makumbura"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.9654, 6.8412],
+"isExample": true
+},
+{
+"code": "STOP-025",
+"name": {
+"en": "Homagama Bus Depot",
+"si": "හෝමාගම බස් ඩිපෝව",
+"ta": "ஹோமாகம பேருந்து சாலை"
+},
+"aliases": ["Homagama"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [80.0024, 6.8435],
+"isExample": true
+},
+{
+"code": "STOP-026",
+"name": {
+"en": "Dematagoda Bridge",
+"si": "දෙමටගොඩ පාලම",
+"ta": "தெமட்டகொடை பாலம்"
+},
+"aliases": ["Dematagoda"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8789, 6.9355],
+"isExample": true
+},
+{
+"code": "STOP-027",
+"name": {
+"en": "Orugodawatta Junction",
+"si": "ඔරුගොඩවත්ත හන්දිය",
+"ta": "ஒருகொடவத்தை சந்தி"
+},
+"aliases": ["Orugodawatta"],
+"province": "Western",
+"district": "Colombo",
+"coordinates": [79.8856, 6.9442],
+"isExample": true
+},
+{
+"code": "STOP-028",
+"name": {
+"en": "Peliyagoda New Bridge",
+"si": "පෑලියගොඩ නව පාලම",
+"ta": "பேலியகொடை புதிய பாலம்"
+},
+"aliases": ["Peliyagoda"],
+"province": "Western",
+"district": "Gampaha",
+"coordinates": [79.8832, 6.9585],
+"isExample": true
+},
+{
+"code": "STOP-029",
+"name": {
+"en": "Kelaniya Temple Road",
+"si": "කැලණිය පන්සල පාර",
+"ta": "களனி விகாரை வீதி"
+},
+"aliases": ["Kelaniya"],
+"province": "Western",
+"district": "Gampaha",
+"coordinates": [79.9188, 6.9553],
+"isExample": true
+},
+{
+"code": "STOP-030",
+"name": {
+"en": "Kiribathgoda Town",
+"si": "කිරිබත්ගොඩ නගරය",
+"ta": "கிரிபத்கொட நகரம்"
+},
+"aliases": ["Kiribathgoda"],
+"province": "Western",
+"district": "Gampaha",
+"coordinates": [79.9295, 6.9778],
+"isExample": true
+}
+],
+"routes": [
+{
+"code": "ROUTE-001",
+"routeNumber": "DEMO-101",
+"name": "Fort Central Terminal to Moratuwa Town Stand",
+"operator": "BusMind Demo Coastal",
+"province": "Western",
+"district": "Colombo",
+"serviceType": "private",
+"estimatedDurationMinutes": 55,
+"stops": [
+{ "stopCode": "STOP-001", "sequence": 0, "distanceFromStartKm": 0.0, "fareStageFromStart": 0 },
+{ "stopCode": "STOP-010", "sequence": 1, "distanceFromStartKm": 1.8, "fareStageFromStart": 1 },
+{ "stopCode": "STOP-011", "sequence": 2, "distanceFromStartKm": 3.2, "fareStageFromStart": 2 },
+{ "stopCode": "STOP-012", "sequence": 3, "distanceFromStartKm": 5.4, "fareStageFromStart": 3 },
+{ "stopCode": "STOP-013", "sequence": 4, "distanceFromStartKm": 7.7, "fareStageFromStart": 4 },
+{ "stopCode": "STOP-014", "sequence": 5, "distanceFromStartKm": 10.4, "fareStageFromStart": 5 },
+{ "stopCode": "STOP-015", "sequence": 6, "distanceFromStartKm": 12.8, "fareStageFromStart": 6 },
+{ "stopCode": "STOP-016", "sequence": 7, "distanceFromStartKm": 14.9, "fareStageFromStart": 7 },
+{ "stopCode": "STOP-017", "sequence": 8, "distanceFromStartKm": 19.6, "fareStageFromStart": 9 }
+],
+"polyline": [
+[79.8475, 6.9344],
+[79.8498, 6.9215],
+[79.8485, 6.9114],
+[79.8551, 6.8935],
+[79.8612, 6.8742],
+[79.8656, 6.8511],
+[79.8689, 6.8304],
+[79.8742, 6.8148],
+[79.8825, 6.7731]
+],
+"isExample": true
+},
+{
+"code": "ROUTE-002",
+"routeNumber": "DEMO-138",
+"name": "Pettah Market Junction to Homagama Bus Depot",
+"operator": "BusMind Demo HighLevel",
+"province": "Western",
+"district": "Colombo",
+"serviceType": "sltb",
+"estimatedDurationMinutes": 65,
+"stops": [
+{ "stopCode": "STOP-002", "sequence": 0, "distanceFromStartKm": 0.0, "fareStageFromStart": 0 },
+{ "stopCode": "STOP-003", "sequence": 1, "distanceFromStartKm": 1.6, "fareStageFromStart": 1 },
+{ "stopCode": "STOP-018", "sequence": 2, "distanceFromStartKm": 3.4, "fareStageFromStart": 2 },
+{ "stopCode": "STOP-019", "sequence": 3, "distanceFromStartKm": 5.5, "fareStageFromStart": 3 },
+{ "stopCode": "STOP-020", "sequence": 4, "distanceFromStartKm": 7.2, "fareStageFromStart": 4 },
+{ "stopCode": "STOP-021", "sequence": 5, "distanceFromStartKm": 8.9, "fareStageFromStart": 5 },
+{ "stopCode": "STOP-022", "sequence": 6, "distanceFromStartKm": 11.1, "fareStageFromStart": 6 },
+{ "stopCode": "STOP-023", "sequence": 7, "distanceFromStartKm": 15.8, "fareStageFromStart": 8 },
+{ "stopCode": "STOP-024", "sequence": 8, "distanceFromStartKm": 20.3, "fareStageFromStart": 10 },
+{ "stopCode": "STOP-025", "sequence": 9, "distanceFromStartKm": 24.5, "fareStageFromStart": 12 }
+],
+"polyline": [
+[79.8536, 6.9368],
+[79.8654, 6.9292],
+[79.8617, 6.9158],
+[79.8588, 6.8981],
+[79.8659, 6.8853],
+[79.8774, 6.8789],
+[79.8912, 6.8685],
+[79.9265, 6.8481],
+[79.9654, 6.8412],
+[80.0024, 6.8435]
+],
+"isExample": true
+},
+{
+"code": "ROUTE-003",
+"routeNumber": "DEMO-177",
+"name": "Kollupitiya Station Road to Kaduwela Bus Terminal",
+"operator": "BusMind Demo Metro",
+"province": "Western",
+"district": "Colombo",
+"serviceType": "semi_luxury",
+"estimatedDurationMinutes": 50,
+"stops": [
+{ "stopCode": "STOP-011", "sequence": 0, "distanceFromStartKm": 0.0, "fareStageFromStart": 0 },
+{ "stopCode": "STOP-018", "sequence": 1, "distanceFromStartKm": 1.9, "fareStageFromStart": 1 },
+{ "stopCode": "STOP-004", "sequence": 2, "distanceFromStartKm": 3.8, "fareStageFromStart": 2 },
+{ "stopCode": "STOP-005", "sequence": 3, "distanceFromStartKm": 6.0, "fareStageFromStart": 3 },
+{ "stopCode": "STOP-006", "sequence": 4, "distanceFromStartKm": 8.7, "fareStageFromStart": 4 },
+{ "stopCode": "STOP-008", "sequence": 5, "distanceFromStartKm": 13.4, "fareStageFromStart": 6 },
+{ "stopCode": "STOP-009", "sequence": 6, "distanceFromStartKm": 17.8, "fareStageFromStart": 8 }
+],
+"polyline": [
+[79.8485, 6.9114],
+[79.8617, 6.9158],
+[79.8781, 6.9147],
+[79.8962, 6.9103],
+[79.9185, 6.9012],
+[79.9563, 6.9041],
+[79.9845, 6.9329]
+],
+"isExample": true
+},
+{
+"code": "ROUTE-004",
+"routeNumber": "DEMO-154",
+"name": "Kiribathgoda Town to Mount Lavinia Junction",
+"operator": "BusMind Demo CrossCity",
+"province": "Western",
+"district": "Colombo",
+"serviceType": "private",
+"estimatedDurationMinutes": 70,
+"stops": [
+{ "stopCode": "STOP-030", "sequence": 0, "distanceFromStartKm": 0.0, "fareStageFromStart": 0 },
+{ "stopCode": "STOP-029", "sequence": 1, "distanceFromStartKm": 2.9, "fareStageFromStart": 1 },
+{ "stopCode": "STOP-027", "sequence": 2, "distanceFromStartKm": 6.8, "fareStageFromStart": 3 },
+{ "stopCode": "STOP-026", "sequence": 3, "distanceFromStartKm": 8.1, "fareStageFromStart": 4 },
+{ "stopCode": "STOP-004", "sequence": 4, "distanceFromStartKm": 10.6, "fareStageFromStart": 5 },
+{ "stopCode": "STOP-019", "sequence": 5, "distanceFromStartKm": 13.7, "fareStageFromStart": 7 },
+{ "stopCode": "STOP-012", "sequence": 6, "distanceFromStartKm": 14.5, "fareStageFromStart": 7 },
+{ "stopCode": "STOP-013", "sequence": 7, "distanceFromStartKm": 16.8, "fareStageFromStart": 8 },
+{ "stopCode": "STOP-014", "sequence": 8, "distanceFromStartKm": 19.5, "fareStageFromStart": 9 },
+{ "stopCode": "STOP-015", "sequence": 9, "distanceFromStartKm": 21.9, "fareStageFromStart": 11 }
+],
+"polyline": [
+[79.9295, 6.9778],
+[79.9188, 6.9553],
+[79.8856, 6.9442],
+[79.8789, 6.9355],
+[79.8781, 6.9147],
+[79.8588, 6.8981],
+[79.8551, 6.8935],
+[79.8612, 6.8742],
+[79.8656, 6.8511],
+[79.8689, 6.8304]
+],
+"isExample": true
+},
+{
+"code": "ROUTE-005",
+"routeNumber": "DEMO-176",
+"name": "Nugegoda Supermarket to Kaduwela Bus Terminal",
+"operator": "BusMind Demo EastLink",
+"province": "Western",
+"district": "Colombo",
+"serviceType": "private",
+"estimatedDurationMinutes": 45,
+"stops": [
+{ "stopCode": "STOP-022", "sequence": 0, "distanceFromStartKm": 0.0, "fareStageFromStart": 0 },
+{ "stopCode": "STOP-021", "sequence": 1, "distanceFromStartKm": 2.0, "fareStageFromStart": 1 },
+{ "stopCode": "STOP-005", "sequence": 2, "distanceFromStartKm": 6.2, "fareStageFromStart": 3 },
+{ "stopCode": "STOP-006", "sequence": 3, "distanceFromStartKm": 8.9, "fareStageFromStart": 4 },
+{ "stopCode": "STOP-007", "sequence": 4, "distanceFromStartKm": 12.1, "fareStageFromStart": 6 },
+{ "stopCode": "STOP-008", "sequence": 5, "distanceFromStartKm": 15.8, "fareStageFromStart": 8 },
+{ "stopCode": "STOP-009", "sequence": 6, "distanceFromStartKm": 20.1, "fareStageFromStart": 10 }
+],
+"polyline": [
+[79.8912, 6.8685],
+[79.8774, 6.8789],
+[79.8962, 6.9103],
+[79.9185, 6.9012],
+[79.9361, 6.8784],
+[79.9563, 6.9041],
+[79.9845, 6.9329]
+],
+"isExample": true
+},
+{
+"code": "ROUTE-006",
+"routeNumber": "DEMO-EX01",
+"name": "Fort Central Terminal to Kottawa Highway Interchange",
+"operator": "BusMind Demo Express",
+"province": "Western",
+"district": "Colombo",
+"serviceType": "expressway",
+"estimatedDurationMinutes": 35,
+"stops": [
+{ "stopCode": "STOP-001", "sequence": 0, "distanceFromStartKm": 0.0, "fareStageFromStart": 0 },
+{ "stopCode": "STOP-004", "sequence": 1, "distanceFromStartKm": 4.5, "fareStageFromStart": 2 },
+{ "stopCode": "STOP-006", "sequence": 2, "distanceFromStartKm": 9.3, "fareStageFromStart": 4 },
+{ "stopCode": "STOP-007", "sequence": 3, "distanceFromStartKm": 12.6, "fareStageFromStart": 6 },
+{ "stopCode": "STOP-024", "sequence": 4, "distanceFromStartKm": 18.2, "fareStageFromStart": 9 }
+],
+"polyline": [
+[79.8475, 6.9344],
+[79.8781, 6.9147],
+[79.9185, 6.9012],
+[79.9361, 6.8784],
+[79.9654, 6.8412]
+],
+"isExample": true
+},
+{
+"code": "ROUTE-007",
+"routeNumber": "DEMO-240",
+"name": "Fort Central Terminal to Kiribathgoda Town",
+"operator": "BusMind Demo NorthLine",
+"province": "Western",
+"district": "Gampaha",
+"serviceType": "sltb",
+"estimatedDurationMinutes": 40,
+"stops": [
+{ "stopCode": "STOP-001", "sequence": 0, "distanceFromStartKm": 0.0, "fareStageFromStart": 0 },
+{ "stopCode": "STOP-002", "sequence": 1, "distanceFromStartKm": 0.9, "fareStageFromStart": 0 },
+{ "stopCode": "STOP-027", "sequence": 2, "distanceFromStartKm": 4.8, "fareStageFromStart": 2 },
+{ "stopCode": "STOP-028", "sequence": 3, "distanceFromStartKm": 6.6, "fareStageFromStart": 3 },
+{ "stopCode": "STOP-029", "sequence": 4, "distanceFromStartKm": 10.7, "fareStageFromStart": 5 },
+{ "stopCode": "STOP-030", "sequence": 5, "distanceFromStartKm": 13.6, "fareStageFromStart": 7 }
+],
+"polyline": [
+[79.8475, 6.9344],
+[79.8536, 6.9368],
+[79.8856, 6.9442],
+[79.8832, 6.9585],
+[79.9188, 6.9553],
+[79.9295, 6.9778]
+],
+"isExample": true
+},
+{
+"code": "ROUTE-008",
+"routeNumber": "DEMO-112",
+"name": "Maharagama Central Stand to Peliyagoda New Bridge",
+"operator": "BusMind Demo Ring",
+"province": "Western",
+"district": "Colombo",
+"serviceType": "luxury",
+"estimatedDurationMinutes": 55,
+"stops": [
+{ "stopCode": "STOP-023", "sequence": 0, "distanceFromStartKm": 0.0, "fareStageFromStart": 0 },
+{ "stopCode": "STOP-022", "sequence": 1, "distanceFromStartKm": 4.7, "fareStageFromStart": 2 },
+{ "stopCode": "STOP-020", "sequence": 2, "distanceFromStartKm": 8.4, "fareStageFromStart": 4 },
+{ "stopCode": "STOP-018", "sequence": 3, "distanceFromStartKm": 12.1, "fareStageFromStart": 6 },
+{ "stopCode": "STOP-003", "sequence": 4, "distanceFromStartKm": 13.9, "fareStageFromStart": 7 },
+{ "stopCode": "STOP-026", "sequence": 5, "distanceFromStartKm": 15.8, "fareStageFromStart": 8 },
+{ "stopCode": "STOP-028", "sequence": 6, "distanceFromStartKm": 18.6, "fareStageFromStart": 9 }
+],
+"polyline": [
+[79.9265, 6.8481],
+[79.8912, 6.8685],
+[79.8659, 6.8853],
+[79.8617, 6.9158],
+[79.8654, 6.9292],
+[79.8789, 6.9355],
+[79.8832, 6.9585]
+],
+"isExample": true
+},
+{
+"code": "ROUTE-009",
+"routeNumber": "DEMO-190",
+"name": "Pettah Market Junction to Malabe Clock Tower",
+"operator": "BusMind Demo TechCorridor",
+"province": "Western",
+"district": "Colombo",
+"serviceType": "private",
+"estimatedDurationMinutes": 45,
+"stops": [
+{ "stopCode": "STOP-002", "sequence": 0, "distanceFromStartKm": 0.0, "fareStageFromStart": 0 },
+{ "stopCode": "STOP-003", "sequence": 1, "distanceFromStartKm": 1.6, "fareStageFromStart": 1 },
+{ "stopCode": "STOP-004", "sequence": 2, "distanceFromStartKm": 3.8, "fareStageFromStart": 2 },
+{ "stopCode": "STOP-005", "sequence": 3, "distanceFromStartKm": 6.0, "fareStageFromStart": 3 },
+{ "stopCode": "STOP-006", "sequence": 4, "distanceFromStartKm": 8.7, "fareStageFromStart": 4 },
+{ "stopCode": "STOP-008", "sequence": 5, "distanceFromStartKm": 13.4, "fareStageFromStart": 6 }
+],
+"polyline": [
+[79.8536, 6.9368],
+[79.8654, 6.9292],
+[79.8781, 6.9147],
+[79.8962, 6.9103],
+[79.9185, 6.9012],
+[79.9563, 6.9041]
+],
+"isExample": true
+},
+{
+"code": "ROUTE-010",
+"routeNumber": "DEMO-155",
+"name": "Dehiwala Flyover North to Battaramulla Administrative Hub",
+"operator": "BusMind Demo Shuttle",
+"province": "Western",
+"district": "Colombo",
+"serviceType": "other",
+"estimatedDurationMinutes": 35,
+"stops": [
+{ "stopCode": "STOP-014", "sequence": 0, "distanceFromStartKm": 0.0, "fareStageFromStart": 0 },
+{ "stopCode": "STOP-021", "sequence": 1, "distanceFromStartKm": 3.6, "fareStageFromStart": 2 },
+{ "stopCode": "STOP-022", "sequence": 2, "distanceFromStartKm": 5.6, "fareStageFromStart": 3 },
+{ "stopCode": "STOP-005", "sequence": 3, "distanceFromStartKm": 10.4, "fareStageFromStart": 5 },
+{ "stopCode": "STOP-006", "sequence": 4, "distanceFromStartKm": 13.1, "fareStageFromStart": 6 }
+],
+"polyline": [
+[79.8656, 6.8511],
+[79.8774, 6.8789],
+[79.8912, 6.8685],
+[79.8962, 6.9103],
+[79.9185, 6.9012]
+],
+"isExample": true
+}
+],
+"buses": [
+{
+"busNumber": "DEMO-BUS-001",
+"registrationNumber": "DEMO-WP-001",
+"routeCode": "ROUTE-001",
+"operator": "BusMind Demo Coastal",
+"capacity": 52,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-002",
+"registrationNumber": "DEMO-WP-002",
+"routeCode": "ROUTE-001",
+"operator": "BusMind Demo Coastal",
+"capacity": 48,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-003",
+"registrationNumber": "DEMO-WP-003",
+"routeCode": "ROUTE-002",
+"operator": "BusMind Demo HighLevel",
+"capacity": 58,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-004",
+"registrationNumber": "DEMO-WP-004",
+"routeCode": "ROUTE-002",
+"operator": "BusMind Demo HighLevel",
+"capacity": 54,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-005",
+"registrationNumber": "DEMO-WP-005",
+"routeCode": "ROUTE-003",
+"operator": "BusMind Demo Metro",
+"capacity": 42,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-006",
+"registrationNumber": "DEMO-WP-006",
+"routeCode": "ROUTE-003",
+"operator": "BusMind Demo Metro",
+"capacity": 40,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-007",
+"registrationNumber": "DEMO-WP-007",
+"routeCode": "ROUTE-004",
+"operator": "BusMind Demo CrossCity",
+"capacity": 50,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-008",
+"registrationNumber": "DEMO-WP-008",
+"routeCode": "ROUTE-004",
+"operator": "BusMind Demo CrossCity",
+"capacity": 46,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-009",
+"registrationNumber": "DEMO-WP-009",
+"routeCode": "ROUTE-005",
+"operator": "BusMind Demo EastLink",
+"capacity": 44,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-010",
+"registrationNumber": "DEMO-WP-010",
+"routeCode": "ROUTE-005",
+"operator": "BusMind Demo EastLink",
+"capacity": 40,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-011",
+"registrationNumber": "DEMO-WP-011",
+"routeCode": "ROUTE-006",
+"operator": "BusMind Demo Express",
+"capacity": 45,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-012",
+"registrationNumber": "DEMO-WP-012",
+"routeCode": "ROUTE-006",
+"operator": "BusMind Demo Express",
+"capacity": 45,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-013",
+"registrationNumber": "DEMO-WP-013",
+"routeCode": "ROUTE-007",
+"operator": "BusMind Demo NorthLine",
+"capacity": 60,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-014",
+"registrationNumber": "DEMO-WP-014",
+"routeCode": "ROUTE-007",
+"operator": "BusMind Demo NorthLine",
+"capacity": 56,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-015",
+"registrationNumber": "DEMO-WP-015",
+"routeCode": "ROUTE-008",
+"operator": "BusMind Demo Ring",
+"capacity": 35,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-016",
+"registrationNumber": "DEMO-WP-016",
+"routeCode": "ROUTE-008",
+"operator": "BusMind Demo Ring",
+"capacity": 38,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-017",
+"registrationNumber": "DEMO-WP-017",
+"routeCode": "ROUTE-009",
+"operator": "BusMind Demo TechCorridor",
+"capacity": 48,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-018",
+"registrationNumber": "DEMO-WP-018",
+"routeCode": "ROUTE-009",
+"operator": "BusMind Demo TechCorridor",
+"capacity": 50,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-019",
+"registrationNumber": "DEMO-WP-019",
+"routeCode": "ROUTE-010",
+"operator": "BusMind Demo Shuttle",
+"capacity": 24,
+"currentStatus": "offline",
+"isExample": true
+},
+{
+"busNumber": "DEMO-BUS-020",
+"registrationNumber": "DEMO-WP-020",
+"routeCode": "ROUTE-010",
+"operator": "BusMind Demo Shuttle",
+"capacity": 28,
+"currentStatus": "offline",
+"isExample": true
+}
+],
+"schedules": [
+{
+"routeCode": "ROUTE-001",
+"busNumber": "DEMO-BUS-001",
+"departureTime": "06:00",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+"tripOrder": 0,
+"estimatedDurationMinutes": 55,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-001",
+"busNumber": "DEMO-BUS-002",
+"departureTime": "12:30",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+"tripOrder": 1,
+"estimatedDurationMinutes": 55,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-001",
+"busNumber": "DEMO-BUS-001",
+"departureTime": "17:45",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+"tripOrder": 2,
+"estimatedDurationMinutes": 55,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-002",
+"busNumber": "DEMO-BUS-003",
+"departureTime": "05:30",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+"tripOrder": 0,
+"estimatedDurationMinutes": 65,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-002",
+"busNumber": "DEMO-BUS-004",
+"departureTime": "11:15",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+"tripOrder": 1,
+"estimatedDurationMinutes": 65,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-002",
+"busNumber": "DEMO-BUS-003",
+"departureTime": "18:00",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+"tripOrder": 2,
+"estimatedDurationMinutes": 65,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-003",
+"busNumber": "DEMO-BUS-005",
+"departureTime": "06:30",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat"],
+"tripOrder": 0,
+"estimatedDurationMinutes": 50,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-003",
+"busNumber": "DEMO-BUS-006",
+"departureTime": "13:00",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat"],
+"tripOrder": 1,
+"estimatedDurationMinutes": 50,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-003",
+"busNumber": "DEMO-BUS-005",
+"departureTime": "18:30",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat"],
+"tripOrder": 2,
+"estimatedDurationMinutes": 50,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-004",
+"busNumber": "DEMO-BUS-007",
+"departureTime": "06:15",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+"tripOrder": 0,
+"estimatedDurationMinutes": 70,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-004",
+"busNumber": "DEMO-BUS-008",
+"departureTime": "12:00",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+"tripOrder": 1,
+"estimatedDurationMinutes": 70,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-004",
+"busNumber": "DEMO-BUS-007",
+"departureTime": "17:15",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+"tripOrder": 2,
+"estimatedDurationMinutes": 70,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-005",
+"busNumber": "DEMO-BUS-009",
+"departureTime": "07:00",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat"],
+"tripOrder": 0,
+"estimatedDurationMinutes": 45,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-005",
+"busNumber": "DEMO-BUS-010",
+"departureTime": "13:30",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat"],
+"tripOrder": 1,
+"estimatedDurationMinutes": 45,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-005",
+"busNumber": "DEMO-BUS-009",
+"departureTime": "19:00",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat"],
+"tripOrder": 2,
+"estimatedDurationMinutes": 45,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-006",
+"busNumber": "DEMO-BUS-011",
+"departureTime": "06:45",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri"],
+"tripOrder": 0,
+"estimatedDurationMinutes": 35,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-006",
+"busNumber": "DEMO-BUS-012",
+"departureTime": "12:45",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri"],
+"tripOrder": 1,
+"estimatedDurationMinutes": 35,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-006",
+"busNumber": "DEMO-BUS-011",
+"departureTime": "17:30",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri"],
+"tripOrder": 2,
+"estimatedDurationMinutes": 35,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-007",
+"busNumber": "DEMO-BUS-013",
+"departureTime": "05:45",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+"tripOrder": 0,
+"estimatedDurationMinutes": 40,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-007",
+"busNumber": "DEMO-BUS-014",
+"departureTime": "11:45",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+"tripOrder": 1,
+"estimatedDurationMinutes": 40,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-007",
+"busNumber": "DEMO-BUS-013",
+"departureTime": "18:15",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+"tripOrder": 2,
+"estimatedDurationMinutes": 40,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-008",
+"busNumber": "DEMO-BUS-015",
+"departureTime": "07:15",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri"],
+"tripOrder": 0,
+"estimatedDurationMinutes": 55,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-008",
+"busNumber": "DEMO-BUS-016",
+"departureTime": "14:00",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri"],
+"tripOrder": 1,
+"estimatedDurationMinutes": 55,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-008",
+"busNumber": "DEMO-BUS-015",
+"departureTime": "19:15",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri"],
+"tripOrder": 2,
+"estimatedDurationMinutes": 55,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-009",
+"busNumber": "DEMO-BUS-017",
+"departureTime": "06:20",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+"tripOrder": 0,
+"estimatedDurationMinutes": 45,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-009",
+"busNumber": "DEMO-BUS-018",
+"departureTime": "13:15",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+"tripOrder": 1,
+"estimatedDurationMinutes": 45,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-009",
+"busNumber": "DEMO-BUS-017",
+"departureTime": "18:45",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+"tripOrder": 2,
+"estimatedDurationMinutes": 45,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-010",
+"busNumber": "DEMO-BUS-019",
+"departureTime": "07:30",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri"],
+"tripOrder": 0,
+"estimatedDurationMinutes": 35,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-010",
+"busNumber": "DEMO-BUS-020",
+"departureTime": "12:15",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri"],
+"tripOrder": 1,
+"estimatedDurationMinutes": 35,
+"isExample": true
+},
+{
+"routeCode": "ROUTE-010",
+"busNumber": "DEMO-BUS-019",
+"departureTime": "17:00",
+"operatingDays": ["mon", "tue", "wed", "thu", "fri"],
+"tripOrder": 2,
+"estimatedDurationMinutes": 35,
+"isExample": true
+}
+]
+}

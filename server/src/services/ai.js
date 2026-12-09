@@ -1,8 +1,8 @@
 import { GoogleGenAI, Type } from '@google/genai';
 import sharp from 'sharp';
-import { Bus, Incident, Route, Stop, incidentTypes, severities } from '../models/index.js';
+import { Bus, Incident, Route, Stop, incidentTypes, severities, validCoordinates } from '../models/index.js';
 import { bad, escaped, oneOf, string, unavailable } from '../middleware/http.js';
-import { busLocation, crowdSnapshot } from './registry.js';
+import { busLocation, crowdSnapshot, journeySearch } from './registry.js';
 import { haltArrivals, incidentSummary } from './tracking.js';
 
 const providerError = () => unavailable('AI service temporarily unavailable');
@@ -139,6 +139,146 @@ export async function assistant(provider, question, language, config) {
       const result = await readTool(name, args, config, sourceTimestamp);
       sources.push({ tool: name, sourceTimestamp, result });
       parts.push({ functionResponse: { ...(id && { id }), name, response: { result } } });
+    }
+    contents.push({ role: 'user', parts });
+  }
+  throw providerError();
+}
+
+const journeyInstructions = `${instructions} You are BusMind's conversational trip planner. Understand natural language, including minor spelling mistakes in stop names. Use the registry tools to identify stops and calculate journeys. Never invent a stop, route, bus number, fare, departure, or arrival. If the user has not provided a destination, ask for it. If the user has not provided an origin, ask where they are starting and tell them they can use the app's Share my current location button or type a stop. Do not request or infer device coordinates; the app sends them only after the user explicitly shares location. Do not choose an ambiguous stop for the user: return the search candidates and ask them to select one. Call plan_journey only after exact origin and destination stop IDs are available. Explain boarding stop, alighting stop, route number, listed bus number and upcoming time when those records exist. Label example records, timetable estimates, and live GPS evidence accurately. If the registry has no connected route, say so and do not suggest an unregistered connection.`;
+
+const journeyToolDeclarations = [
+  { name: 'search_stops', description: 'Find registry stops by name, alias, town, landmark, or a likely corrected spelling. Use purpose origin or destination so the app can show selectable stop choices.',
+    parameters: { type: Type.OBJECT, required: ['query', 'purpose'], properties: {
+      query: { type: Type.STRING }, purpose: { type: Type.STRING, enum: ['origin', 'destination'] }
+    } } },
+  { name: 'nearby_stops', description: 'Find nearby registered stops only when the user has explicitly shared their current location with the app. These are possible origin stops; ask the user to choose one.',
+    parameters: { type: Type.OBJECT, properties: { radiusKm: { type: Type.NUMBER } } } },
+  { name: 'plan_journey', description: 'Find connected registered bus routes between two exact stop IDs and return route, stop, bus, arrival, fare, and estimate evidence.',
+    parameters: { type: Type.OBJECT, required: ['originStopId', 'destinationStopId'], properties: {
+      originStopId: { type: Type.STRING }, destinationStopId: { type: Type.STRING }
+    } } }
+];
+
+function publicStop(stop, distanceKm) {
+  return { stopId: String(stop._id), name: stop.name, district: stop.district, province: stop.province,
+    isExample: Boolean(stop.isExample), ...(distanceKm !== undefined && { distanceKm }) };
+}
+
+function kmBetween(left, right) {
+  const radians = (value) => value * Math.PI / 180;
+  const [longitude1, latitude1] = left;
+  const [longitude2, latitude2] = right;
+  const latitudeDelta = radians(latitude2 - latitude1);
+  const longitudeDelta = radians(longitude2 - longitude1);
+  const a = Math.sin(latitudeDelta / 2) ** 2 + Math.cos(radians(latitude1)) * Math.cos(radians(latitude2)) *
+    Math.sin(longitudeDelta / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+async function journeyTool(name, args, config, language, location) {
+  if (!args || typeof args !== 'object') return { error: 'Invalid tool arguments' };
+  if (name === 'search_stops') {
+    const query = string(args.query, 'stop search', 80);
+    const purpose = oneOf(args.purpose, ['origin', 'destination'], 'stop purpose');
+    const match = new RegExp(escaped(query), 'iu');
+    const stops = await Stop.find({ isActive: true, $or: [
+      { 'name.en': match }, { 'name.si': match }, { 'name.ta': match }, { aliases: match }, { district: match }
+    ] }).select('name district province isExample').sort({ 'name.en': 1, _id: 1 }).limit(8).lean();
+    return { purpose, stops: stops.map((stop) => publicStop(stop)) };
+  }
+  if (name === 'nearby_stops') {
+    if (!location) return { purpose: 'origin', stops: [], message: 'The user has not shared device location. Ask for a manual starting stop.' };
+    const radiusKm = Number.isFinite(args.radiusKm) ? Math.min(25, Math.max(0.5, args.radiusKm)) : 5;
+    const coordinates = [location.longitude, location.latitude];
+    const stops = await Stop.find({ isActive: true, location: { $near: {
+      $geometry: { type: 'Point', coordinates }, $maxDistance: radiusKm * 1000
+    } } }).select('name district province location isExample').limit(6).lean();
+    return { purpose: 'origin', radiusKm, stops: stops.map((stop) =>
+      publicStop(stop, Number(kmBetween(coordinates, stop.location.coordinates).toFixed(2)))) };
+  }
+  if (name === 'plan_journey') {
+    const validId = (value) => typeof value === 'string' && /^[\da-f]{24}$/i.test(value);
+    if (!validId(args.originStopId) || !validId(args.destinationStopId)) return { journeys: [], error: 'Choose origin and destination stops from registry results first.' };
+    const [origin, destination] = await Promise.all([
+      Stop.findOne({ _id: args.originStopId, isActive: true }).lean(),
+      Stop.findOne({ _id: args.destinationStopId, isActive: true }).lean()
+    ]);
+    if (!origin || !destination) return { journeys: [], error: 'One or both selected stops are no longer active.' };
+    const result = await journeySearch({ origin: args.originStopId, destination: args.destinationStopId, language });
+    const journeys = await Promise.all(result.journeys.slice(0, 3).map(async (journey) => {
+      const legs = await Promise.all(journey.legs.map(async (leg) => {
+        const route = await Route.findOne({ _id: leg.routeId, isActive: true }).lean();
+        if (!route) return { ...leg, routeNumber: null, nextBuses: [], registeredBuses: [] };
+        const ids = [leg.boardStopId, leg.alightStopId];
+        const [stops, buses] = await Promise.all([
+          Stop.find({ _id: { $in: ids } }).lean(),
+          Bus.find({ routeId: route._id }).sort({ busNumber: 1, _id: 1 }).limit(10).lean()
+        ]);
+        const stopById = new Map(stops.map((stop) => [String(stop._id), stop]));
+        const board = stopById.get(String(leg.boardStopId));
+        const alight = stopById.get(String(leg.alightStopId));
+        const arrivals = board ? await haltArrivals(board, config) : [];
+        const busById = new Map(buses.map((bus) => [String(bus._id), bus]));
+        const nextBuses = arrivals.filter((arrival) => String(arrival.routeId) === String(route._id)).slice(0, 3).map((arrival) => {
+          const bus = busById.get(String(arrival.busId));
+          return { busId: arrival.busId ? String(arrival.busId) : null,
+            tripId: arrival.tripId ? String(arrival.tripId) : null,
+            busNumber: arrival.busNumber ?? bus?.busNumber ?? null, currentStatus: bus?.currentStatus ?? null,
+            estimatedArrivalAt: arrival.estimatedArrivalAt, etaMinutes: arrival.etaMinutes,
+            verificationStatus: arrival.verificationStatus, freshness: arrival.freshness,
+            isExample: Boolean(arrival.isExample || bus?.isExample), isSimulation: Boolean(arrival.isSimulation) };
+        });
+        return { routeId: String(route._id), routeNumber: route.routeNumber, operator: route.operator,
+          boardStopId: String(leg.boardStopId), boardStop: board ? publicStop(board) : null,
+          alightStopId: String(leg.alightStopId), alightStop: alight ? publicStop(alight) : null,
+          estimateMinutes: leg.estimateMinutes, fare: leg.fare, isExample: Boolean(route.isExample), nextBuses,
+          registeredBuses: buses.map((bus) => {
+            const evidence = busLocation(bus, undefined, config.gpsLossSeconds);
+            return { busId: String(bus._id), busNumber: bus.busNumber, registrationNumber: bus.registrationNumber,
+              currentStatus: bus.currentStatus, isExample: Boolean(bus.isExample), isSimulation: evidence.isSimulation,
+              freshness: evidence.freshness, verificationStatus: evidence.verificationStatus,
+              sourceTimestamp: evidence.sourceTimestamp };
+          }) };
+      }));
+      return { estimateMinutes: journey.estimateMinutes, fareLkr: journey.fareLkr, currency: journey.currency,
+        isEstimate: journey.isEstimate, isExample: legs.some((leg) => leg.isExample),
+        transferStopIds: journey.transferStopIds.map(String), legs };
+    }));
+    return { origin: publicStop(origin), destination: publicStop(destination), journeys };
+  }
+  return { error: 'Unsupported journey operation' };
+}
+
+export async function journeyAssistant(provider, messages, language, config, location) {
+  const contents = messages.filter((message, index) => index > 0 || message.role !== 'assistant')
+    .map(({ role, text }) => ({ role: role === 'assistant' ? 'model' : 'user', parts: [{ text }] }));
+  const languageName = { en: 'English', si: 'Sinhala', ta: 'Tamil' }[language];
+  const stopChoices = [];
+  let journeyPlan = null;
+  for (let round = 0; round < 5; round++) {
+    const answer = await generate(provider, { contents, config: {
+      systemInstruction: `${journeyInstructions} Respond in ${languageName}. Device location ${location ? 'was explicitly shared for this turn' : 'was not shared for this turn'}.`,
+      maxOutputTokens: 1600,
+      tools: round < 4 ? [{ functionDeclarations: journeyToolDeclarations }] : [],
+      automaticFunctionCalling: { disable: true }
+    } });
+    if (!answer.functionCalls?.length) {
+      return { answer: outputText(answer.text, 2000), stopChoices, journeyPlan, language };
+    }
+    if (round === 4 || answer.functionCalls.length > 3 || !answer.candidates?.[0]?.content) throw providerError();
+    contents.push(answer.candidates[0].content);
+    const parts = [];
+    for (const { id: callId, name, args } of answer.functionCalls) {
+      let result;
+      try {
+        result = await journeyTool(name, args, config, language, location);
+      } catch {
+        result = { error: 'The registry search could not be completed. Ask the user to try a stop name or selected stop again.' };
+      }
+      if (Array.isArray(result.stops) && result.stops.length) stopChoices.push({ purpose: result.purpose, stops: result.stops });
+      if (name === 'plan_journey') journeyPlan = result;
+      parts.push({ functionResponse: { ...(callId && { id: callId }), name, response: { result } } });
     }
     contents.push({ role: 'user', parts });
   }

@@ -6,6 +6,7 @@ import { useLanguage, languages } from '../../contexts/Language.jsx';
 import { ErrorBox, Loading, Empty } from '../../components/common/States.jsx';
 import { TextArea, Select, formData } from '../../components/common/Forms.jsx';
 import { inColombo, human } from '../../utils/format.js';
+import JourneyChat from '../../components/common/JourneyChat.jsx';
 
 function Answer({ mutation, render }) {
   return <div className="mt-2">
@@ -21,7 +22,11 @@ function Answer({ mutation, render }) {
 export function Assistant() {
   const { language } = useLanguage();
   const mutation = useMutation({ mutationFn: ai.assistant });
-  return <><h1>Transport assistant</h1><section className="card p-3 p-md-4 form-panel">
+  return <><h1>Plan a trip with the transport assistant</h1>
+    <JourneyChat />
+    <details className="card p-3 mt-3">
+      <summary className="fw-semibold">Ask a general transport question</summary>
+      <section className="mt-3">
     <form className="vstack gap-2" onSubmit={(event) => {
       event.preventDefault();
       mutation.mutate({ ...formData(event), language });
@@ -34,7 +39,9 @@ export function Assistant() {
       {data.sources.length > 0 && <ul className="small mb-0">{data.sources.map((source, index) =>
         <li key={index}>{human(source.tool)} · {inColombo(source.sourceTimestamp)}</li>)}</ul>}
     </>} />
-  </section></>;
+      </section>
+    </details>
+  </>;
 }
 
 export function InterpretIncident({ description, onSuggestion }) {
