@@ -17,6 +17,7 @@ export function createApp(config, services = {}) {
   const app = express();
   const auth = createAuth(config);
   const router = express.Router();
+  const allowedOrigins = new Set([...config.origins, 'https://bus-tracking-system-dev-fest.vercel.app']);
   const context = { publish: async () => {}, ...services, config, auth };
   const simulator = createSimulator(config, context.publish);
   context.simulator = simulator;
@@ -25,7 +26,7 @@ export function createApp(config, services = {}) {
   if (config.proxyHops) app.set('trust proxy', config.proxyHops);
   app.use(helmet());
   app.use(cors({ origin: (origin, cb) => {
-    if (!origin || config.origins.includes(origin)) return cb(null, true);
+    if (!origin || allowedOrigins.has(origin)) return cb(null, true);
     return cb(forbidden());
   } }));
   app.use(express.json({ limit: '64kb' }));

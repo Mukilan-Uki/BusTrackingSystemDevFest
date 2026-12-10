@@ -56,7 +56,7 @@ Use `npm start` for a regular startup. In production set `NODE_ENV=production`, 
 | `MONGODB_DNS_SERVERS` | Optional comma-separated DNS resolver IPs for MongoDB SRV lookups. Unset it to use the operating system resolver. |
 | `JWT_SECRET`, `JWT_EXPIRES_IN` | Server-side signing secret of at least 32 characters and token lifetime. Default lifetime is `7d`. |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Server-only provider key and model. The default is `gemini-3.5-flash-lite`. |
-| `GEMINI_IMAGE_RETENTION_REVIEWED` | Set to `true` after reviewing the Gemini project's data-use and retention settings for passenger photo uploads. |
+| `GEMINI_IMAGE_RETENTION_REVIEWED` | Set to `true` only after reviewing the Gemini project's data-use and retention settings for uploaded passenger or CCTV still images. |
 | `WEATHER_ENABLED`, `WEATHER_INTERVAL_MS` | Enable the Open-Meteo job and set its polling interval. Defaults to off and 15 minutes. |
 | `LAST_BUS_START`, `LAST_BUS_GRACE_MINUTES` | Service-local evening monitor start and minutes after departure before raising an unverified risk. Defaults to 18:30 and 15. |
 | `ANOMALY_STOPPAGE_MINUTES`, `ANOMALY_GPS_LOSS_SECONDS` | Stoppage and GPS freshness thresholds. Defaults to 10 minutes and 60 seconds. |
@@ -172,8 +172,11 @@ Rescue options use dated, verified departures and conservative boarding estimate
 | POST `/ai/explain-alert/:id` | Authority/admin | `language?` → explanation and alert context. |
 | POST `/ai/route-insights` | Authority/admin | `routeId,from?,to?,language?` → metrics and AI summary. |
 | POST `/ai/identify-bus-image` | Public | Multipart `image` plus optional `language` → `matchStatus,candidates,applicationImageRetained`. |
+| POST `/ai/estimate-crowd-image` | Public demo, example buses only | Multipart `image,busId` → AI estimate; clear, confident results update the demo crowd record for 20 minutes. Limited to 3 requests per minute. |
 
 Upload one JPEG, PNG, or WebP still image up to 5 MiB, maximum 6000 pixels per edge and 16 megapixels. The backend decodes it, rejects animation, and re-encodes it without metadata before passing it to Gemini. The application discards each image after the request. Review the provider's settings before enabling photo uploads. [Gemini API data use terms](https://ai.google.dev/gemini-api/terms)
+
+The crowd demo applies this same validation and image handling. It updates only buses marked `isExample`; unclear or low-confidence estimates do not change the registry. The saved report is labeled `ai_camera` and expires after 20 minutes. The model estimates visible crowd level only; it does not claim exact passenger counts or available seats. The uploaded image is not saved by the application.
 
 ```bash
 curl -F image=@bus.jpg -F language=en http://localhost:5000/api/v1/ai/identify-bus-image

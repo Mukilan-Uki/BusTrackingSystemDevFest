@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/Auth.jsx';
 import { languages, useLanguage } from '../../contexts/Language.jsx';
 import { ErrorBox, Loading, useToast } from '../../components/common/States.jsx';
+import BrandMark from '../../components/BrandMark.jsx';
 
 export const dashboard = (role) => '/' + role;
 
@@ -36,20 +37,41 @@ export function Account({ mode }) {
     } finally { setBusy(false); }
   }
 
-  return <section className="card p-4 form-panel">
-    <h1>{title}</h1>
+  return <section className="auth-layout">
+    <aside className="auth-story" aria-label="BusMind travel information">
+      <div className="auth-story-brand"><BrandMark /></div>
+      <div className="auth-story-copy">
+        <span className="auth-kicker"><span aria-hidden="true" /> SRI LANKA BUS TRAVEL</span>
+        <h1>{registration ? 'Make every journey easier.' : 'Your next journey, made simpler.'}</h1>
+        <p>Plan with confidence. Find useful route information and keep your trip moving with BusMind SL.</p>
+      </div>
+      <div className="auth-visual"><img src="/images/bus-city.svg" alt="Illustration of a city bus following a route" /></div>
+      <div className="auth-story-note"><span className="auth-route-dot" /> Local routes. Better journeys.</div>
+    </aside>
+    <div className="auth-main">
+      <div className="card auth-card">
+        <div className="auth-card-heading">
+          <span className="auth-form-eyebrow">BUSMIND ACCOUNT</span>
+          <h2>{title}</h2>
+          <p>{registration ? 'Create an account to get started with BusMind.' : 'Welcome back. Enter your details to continue.'}</p>
+        </div>
     {(auth.expired || location.state?.requiresSignIn) && <div className="alert alert-info" role="status">
       {auth.expired ? 'Your session ended. Sign in again to continue.' : 'Sign in to open that page.'}
     </div>}
     <ErrorBox error={error || auth.error} />
-    <form onSubmit={submit} className="vstack gap-3">
-      {registration && <label className="form-label">Name<input className="form-control" name="name" autoComplete="name" required maxLength={160} /></label>}
-      <label className="form-label">Email<input className="form-control" name="email" type="email" autoComplete="email" required maxLength={254} /></label>
+    <form onSubmit={submit} className="vstack gap-3 auth-form">
+      {registration && <label className="form-label">Name<input className="form-control" name="name" autoComplete="name" placeholder="Your name" required maxLength={160} /></label>}
+      <label className="form-label">Email address<input className="form-control" name="email" type="email" autoComplete="email" placeholder="you@example.com" required maxLength={254} /></label>
       <label className="form-label">Password<input className="form-control" name="password" type="password"
-        autoComplete={registration ? 'new-password' : 'current-password'} required minLength={registration ? 8 : 1} /></label>
-      <button className="btn btn-primary" disabled={busy}>{busy ? t('Loading…') : title}</button>
+        autoComplete={registration ? 'new-password' : 'current-password'} placeholder="Enter your password" required minLength={registration ? 8 : 1} /></label>
+      <button className="btn btn-primary auth-submit" disabled={busy}>{busy ? 'Please wait...' : title}{!busy && <span className="auth-submit-arrow" aria-hidden="true" />}</button>
     </form>
-    <Link className="mt-3" to={registration ? '/login' : '/register'}>{t(registration ? 'Sign in' : 'Register')}</Link>
+    <p className="auth-switch">{registration ? 'Already have an account?' : 'New to BusMind?'}{' '}
+      <Link to={registration ? '/login' : '/register'}>{t(registration ? 'Sign in' : 'Create an account')}</Link>
+    </p>
+    <div className="auth-security"><span aria-hidden="true" /> Sign in to continue to your BusMind account.</div>
+      </div>
+    </div>
   </section>;
 }
 
@@ -76,7 +98,7 @@ export function Profile() {
       <label className="form-label">Preferred language<select className="form-select" name="preferredLanguage" defaultValue={user.preferredLanguage}>
         {Object.entries(languages).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
       </select></label>
-      <button className="btn btn-primary" disabled={busy}>Save profile</button>
+      <button className="btn btn-primary auth-submit" disabled={busy}>{busy ? 'Please wait...' : title}{!busy && <span className="auth-submit-arrow" aria-hidden="true" />}</button>
     </form>
   </section>;
 }

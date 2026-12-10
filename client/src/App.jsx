@@ -5,6 +5,7 @@ import { RealtimeProvider } from './contexts/Realtime.jsx';
 import Alerts from './pages/passenger/Alerts.jsx';
 import { RouteMap, TrackingMap } from './pages/public/LiveTracking.jsx';
 import { Assistant, ExplainAlert, PhotoFinder, RouteInsights } from './pages/public/AiTools.jsx';
+import CrowdDemo from './pages/public/CrowdDemo.jsx';
 import { CheckIn, ScanHalt } from './pages/public/HaltCheckIn.jsx';
 import { NearbyHazards, RouteHazards } from './pages/public/Hazards.jsx';
 import { AuthProvider, useAuth } from './contexts/Auth.jsx';
@@ -57,6 +58,7 @@ export function AppRoutes() {
     <Route path="hazards" element={<NearbyHazards />} />
     <Route path="assistant" element={<Assistant />} />
     <Route path="bus-image-search" element={<PhotoFinder />} />
+    <Route path="crowd-demo" element={<CrowdDemo />} />
     <Route path="login" element={<Account key="login" mode="login" />} />
     <Route path="register" element={<Account key="register" mode="register" />} />
     <Route path="forbidden" element={<MessagePage title="Access denied"><p>Your account role cannot access this page.</p></MessagePage>} />

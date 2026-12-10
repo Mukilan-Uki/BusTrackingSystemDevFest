@@ -33,7 +33,7 @@ export function busLocation(bus, now, threshold) {
 export async function crowdSnapshot(bus, now = new Date()) {
   const reports = await CrowdReport.find({ busId: bus._id, expiresAt: { $gt: now } })
     .sort({ createdAt: -1, _id: -1 }).limit(100).lean();
-  const staff = reports.find(({ source }) => ['driver', 'conductor', 'system'].includes(source));
+  const staff = reports.find(({ source }) => ['driver', 'conductor', 'system', 'ai_camera'].includes(source));
   const current = staff ?? reports[0];
   return { crowdLevel: current?.level ?? 'unknown', reportedAt: current?.createdAt ?? null,
     source: current?.source ?? null, availableSeats: staff && bus.availableSeats !== undefined ? bus.availableSeats : null };
