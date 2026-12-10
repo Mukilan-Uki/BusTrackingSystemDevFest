@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { transport } from '../../api/transport.js';
 import { useLanguage } from '../../contexts/Language.jsx';
 import { useData } from '../../hooks/useData.js';
+import { busPhotos } from '../../utils/busImages.js';
 import ResourcePicker from '../../components/common/ResourcePicker.jsx';
 import { Empty, QueryState } from '../../components/common/States.jsx';
 import { Evidence, Fare, StopLink } from '../../components/common/TransportEvidence.jsx';
@@ -49,7 +50,10 @@ export function Home() {
         </div>
       </div>
       <div className="home-route-art">
-        <img className="home-hero-image" src="/images/bus-city.svg" alt="Illustration of a city bus traveling along a route between stops" />
+        <img className="home-hero-image" src={busPhotos[0].src} alt={busPhotos[0].alt} />
+        <a className="online-photo-credit" href={busPhotos[0].source} target="_blank" rel="noreferrer">
+          Photo: {busPhotos[0].author} / {busPhotos[0].license}
+        </a>
       </div>
     </section>
     <section className="home-planner" aria-labelledby="home-planner-title">

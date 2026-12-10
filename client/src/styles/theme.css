@@ -128,7 +128,12 @@ dialog::backdrop { background: #000000bb; }
 /* Trip assistant */
 .assistant-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.35rem; }
 .assistant-heading-copy { flex: 1 1 32rem; }
-.assistant-illustration { display: block; flex: 0 1 17rem; width: clamp(10rem, 22vw, 17rem); max-height: 14rem; object-fit: contain; }
+.assistant-photo { position: relative; display: block; flex: 0 1 17rem; width: clamp(10rem, 22vw, 17rem); margin: 0; }
+.assistant-illustration { display: block; width: 100%; max-height: 14rem; aspect-ratio: 4 / 3; border-radius: 1rem; object-fit: cover; }
+.assistant-photo figcaption { position: absolute; right: .45rem; bottom: .45rem; }
+.online-photo-credit, .assistant-photo figcaption a { display: inline-block; max-width: 100%; padding: .32rem .48rem; border: 1px solid #ffffff55; border-radius: .55rem; color: white; background: #102c53db; font-size: .64rem; line-height: 1.3; text-decoration: none; backdrop-filter: blur(6px); }
+.online-photo-credit:hover, .assistant-photo figcaption a:hover { color: white; text-decoration: underline; }
+.home-route-art .online-photo-credit { position: absolute; right: .45rem; bottom: .25rem; }
 .assistant-heading h1 { margin-bottom: .5rem; }
 .assistant-heading p { max-width: 52ch; margin: 0; color: var(--muted); }
 .journey-chat { width: 100%; max-width: none; padding: clamp(1rem, 2.6vw, 1.75rem) !important; border-color: #E4E4E4; border-radius: 1.3rem; }
@@ -177,7 +182,8 @@ footer a:hover { color: var(--black); text-decoration: underline; }
   .journey-chat-log { min-height: 12rem; padding: .75rem; }
   .journey-chat form .form-control { flex-basis: 100%; }
   .journey-chat form > .btn { flex: 1 1 auto; }
-  .assistant-illustration { width: 9rem; max-height: 8rem; margin-inline: auto; }
+  .assistant-photo { flex-basis: 9rem; width: 9rem; margin-inline: auto; }
+  .assistant-illustration { max-height: 8rem; }
   footer.container-xl { padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -220,7 +226,7 @@ h1, h2, h3, h4, h5, h6 { color: #102c53; }
 .navbar-toggler-icon { filter: invert(18%) sepia(29%) saturate(1450%) hue-rotate(177deg) brightness(89%); }
 .navbar-toggler:focus { box-shadow: 0 0 0 .2rem #1769bd30; }
 .brand-lockup { gap: .72rem; }
-.brand-logo { display: block; width: 96px; height: 34px; object-fit: cover; border-radius: .35rem; }
+.brand-logo { display: block; width: 96px; height: 34px; object-fit: contain; border-radius: .35rem; background: #f01426; }
 .brand-word { color: #102c53; font-size: .87rem; letter-spacing: .08em; }
 .brand-word span { color: #e21f36; }
 .btn-primary { --bs-btn-bg: #1769bd; --bs-btn-border-color: #1769bd; --bs-btn-hover-bg: #10559f; --bs-btn-hover-border-color: #10559f; --bs-btn-active-bg: #10559f; --bs-btn-disabled-bg: #8c9bad; --bs-btn-disabled-border-color: #8c9bad; }
@@ -279,7 +285,8 @@ footer a:hover { color: #d51d33; }
 .auth-story h1 { max-width: 12ch; margin: 1rem 0 .9rem; color: white; font-size: clamp(2.25rem, 4.4vw, 3.55rem); line-height: 1.02; letter-spacing: -.055em; }
 .auth-story-copy p { max-width: 39ch; margin: 0; color: #d6e5f4; font-size: 1.04rem; line-height: 1.7; }
 .auth-visual { position: relative; z-index: 1; display: flex; flex: 1; align-items: flex-end; justify-content: center; min-height: 205px; margin: .4rem -1rem -.6rem; }
-.auth-visual img { display: block; width: min(100%, 29rem); max-height: 255px; object-fit: contain; filter: drop-shadow(0 1rem 1.3rem #071a2d45); }
+.auth-visual img { display: block; width: min(100%, 29rem); max-height: 255px; aspect-ratio: 16 / 9; border-radius: 1rem; object-fit: cover; filter: drop-shadow(0 1rem 1.3rem #071a2d45); }
+.auth-visual .online-photo-credit { position: absolute; right: .2rem; bottom: -.1rem; }
 .auth-story-note { position: relative; z-index: 1; display: flex; align-items: center; gap: .65rem; color: #e6f1fc; font-size: .86rem; font-weight: 650; }
 .auth-route-dot { width: .55rem; height: .55rem; border: 2px solid white; border-radius: 50%; background: #ed263b; box-shadow: 0 0 0 4px #ed263b30; }
 .auth-main { display: grid; place-items: center; padding: clamp(1.4rem, 4vw, 3.25rem); background: linear-gradient(145deg, #fff 45%, #f6f9fd 100%); }

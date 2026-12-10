@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/Auth.jsx';
 import { languages, useLanguage } from '../../contexts/Language.jsx';
 import { ErrorBox, Loading, useToast } from '../../components/common/States.jsx';
 import BrandMark from '../../components/BrandMark.jsx';
+import { busPhotos } from '../../utils/busImages.js';
 
 export const dashboard = (role) => '/' + role;
 
@@ -45,7 +46,12 @@ export function Account({ mode }) {
         <h1>{registration ? 'Make every journey easier.' : 'Your next journey, made simpler.'}</h1>
         <p>Plan with confidence. Find useful route information and keep your trip moving with BusMind SL.</p>
       </div>
-      <div className="auth-visual"><img src="/images/bus-city.svg" alt="Illustration of a city bus following a route" /></div>
+      <div className="auth-visual">
+        <img src={busPhotos[1].src} alt={busPhotos[1].alt} />
+        <a className="online-photo-credit" href={busPhotos[1].source} target="_blank" rel="noreferrer">
+          Photo: {busPhotos[1].author} / {busPhotos[1].license}
+        </a>
+      </div>
       <div className="auth-story-note"><span className="auth-route-dot" /> Local routes. Better journeys.</div>
     </aside>
     <div className="auth-main">

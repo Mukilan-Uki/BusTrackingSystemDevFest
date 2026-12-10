@@ -7,25 +7,11 @@ import ResourcePicker, { labels } from '../../components/common/ResourcePicker.j
 import { Empty, ErrorBox, Pagination, QueryState } from '../../components/common/States.jsx';
 import { Evidence } from '../../components/common/TransportEvidence.jsx';
 import { compact, entityId, human, inColombo } from '../../utils/format.js';
+import { busPhotos } from '../../utils/busImages.js';
 
 export const statuses = ['active', 'delayed', 'stopped', 'breakdown', 'offline', 'short_turned'];
 export const serviceTypes = ['sltb', 'private', 'semi_luxury', 'luxury', 'expressway', 'other'];
 export const crowdLevels = ['low', 'moderate', 'crowded'];
-
-const busPhotos = [
-  {
-    src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/SLTB_inter-city_bus_%287568869668%29.jpg/960px-SLTB_inter-city_bus_%287568869668%29.jpg',
-    alt: 'A red Sri Lanka Transport Board inter-city bus on a Sri Lankan road',
-    author: 'shankar s.', license: 'CC BY 2.0',
-    source: 'https://commons.wikimedia.org/wiki/File:SLTB_inter-city_bus_(7568869668).jpg'
-  },
-  {
-    src: 'https://upload.wikimedia.org/wikipedia/commons/c/c8/Sri_Lanka_Bus.jpg',
-    alt: 'A Sri Lanka Transport Board bus near Kurunegala',
-    author: 'Lanil Marasinghe', license: 'CC BY-SA 3.0',
-    source: 'https://commons.wikimedia.org/wiki/File:Sri_Lanka_Bus.jpg'
-  }
-];
 
 export function BusCards({ items, tracking }) {
   return items.length ? <div className="row g-3">{items.map((bus, index) => {
@@ -34,9 +20,10 @@ export function BusCards({ items, tracking }) {
       <article className="card bus-card h-100">
         <figure className="bus-card-photo">
           <img src={photo.src} alt={photo.alt} loading="lazy" onError={(event) => {
+            const fallback = busPhotos[(index + 1) % busPhotos.length];
             event.currentTarget.onerror = null;
-            event.currentTarget.src = '/images/bus-city.svg';
-            event.currentTarget.alt = 'Bus illustration';
+            event.currentTarget.src = fallback.src;
+            event.currentTarget.alt = fallback.alt;
           }} />
           <span className="bus-photo-badge">Representative photo</span>
           <figcaption><a href={photo.source} target="_blank" rel="noreferrer">Photo: {photo.author} | {photo.license}</a></figcaption>

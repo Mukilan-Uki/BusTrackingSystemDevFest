@@ -23,7 +23,7 @@ Open `http://localhost:5173`. For demonstration data and staff accounts, follow 
 
 | Public setting | Local default | Deployment |
 | --- | --- | --- |
-| `VITE_API_BASE_URL` | `/api/v1`, proxied to port 5000 | Use `/api/v1` with a same-origin proxy, or the full HTTPS backend API base including `/api/v1`. |
+| `VITE_API_BASE_URL` | `/api/v1`, proxied to port 5000 | In Vercel, set this to `https://<your-render-service>.onrender.com/api/v1` and redeploy. The relative default only works with the local Vite proxy. |
 | `VITE_SOCKET_URL` | `http://localhost:5000` in development | Use the public HTTPS backend origin. For same-origin production hosting, omit this value and proxy `/socket.io/`. |
 
 Both settings are public and resolved at build time. Vite uses the configured socket origin as the development API proxy target when the API base is relative. The backend expects the exact frontend origin in its REST and Socket.IO origin allowlist, including scheme and any nondefault port. Geolocation and camera features require a secure context or localhost.

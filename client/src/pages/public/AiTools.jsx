@@ -7,6 +7,7 @@ import { ErrorBox, Loading, Empty } from '../../components/common/States.jsx';
 import { TextArea, Select, formData } from '../../components/common/Forms.jsx';
 import { inColombo, human } from '../../utils/format.js';
 import JourneyChat from '../../components/common/JourneyChat.jsx';
+import { busPhotos } from '../../utils/busImages.js';
 
 function Answer({ mutation, render }) {
   return <div className="mt-2">
@@ -26,7 +27,9 @@ export function Assistant() {
     <p className="eyebrow">AI trip planning · Gemini</p>
     <h1>Plan a trip with the transport assistant</h1>
     <p>Say where you want to go. The assistant checks the stop and route registry, then asks for your starting point if needed.</p>
-  </div><img className="assistant-illustration" src="/images/route-assistant.svg" alt="" aria-hidden="true" /></div>
+  </div><figure className="assistant-photo"><img className="assistant-illustration" src={busPhotos[0].src} alt={busPhotos[0].alt} />
+    <figcaption><a href={busPhotos[0].source} target="_blank" rel="noreferrer">Photo: {busPhotos[0].author} / {busPhotos[0].license}</a></figcaption>
+  </figure></div>
     <JourneyChat />
     <details className="card p-3 mt-3">
       <summary className="fw-semibold">Ask a general transport question</summary>
