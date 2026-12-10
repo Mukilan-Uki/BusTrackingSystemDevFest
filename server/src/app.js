@@ -26,7 +26,9 @@ export function createApp(config, services = {}) {
   if (config.proxyHops) app.set('trust proxy', config.proxyHops);
   app.use(helmet());
   app.use(cors({ origin: (origin, cb) => {
-    if (!origin || allowedOrigins.has(origin)) return cb(null, true);
+    const localDevelopmentOrigin = !config.production &&
+      /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(origin ?? '');
+    if (!origin || allowedOrigins.has(origin) || localDevelopmentOrigin) return cb(null, true);
     return cb(forbidden());
   } }));
   app.use(express.json({ limit: '64kb' }));
