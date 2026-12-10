@@ -172,11 +172,9 @@ Rescue options use dated, verified departures and conservative boarding estimate
 | POST `/ai/explain-alert/:id` | Authority/admin | `language?` → explanation and alert context. |
 | POST `/ai/route-insights` | Authority/admin | `routeId,from?,to?,language?` → metrics and AI summary. |
 | POST `/ai/identify-bus-image` | Public | Multipart `image` plus optional `language` → `matchStatus,candidates,applicationImageRetained`. |
-| POST `/ai/estimate-crowd-image` | Public demo, example buses only | Multipart `image,busId` → AI estimate; clear, confident results update the demo crowd record for 20 minutes. Limited to 3 requests per minute. |
 
 Upload one JPEG, PNG, or WebP still image up to 5 MiB, maximum 6000 pixels per edge and 16 megapixels. The backend decodes it, rejects animation, and re-encodes it without metadata before passing it to Gemini. The application discards each image after the request. Review the provider's settings before enabling photo uploads. [Gemini API data use terms](https://ai.google.dev/gemini-api/terms)
 
-The crowd demo applies this same validation and image handling. It updates only buses marked `isExample`; unclear or low-confidence estimates do not change the registry. The saved report is labeled `ai_camera` and expires after 20 minutes. The model estimates visible crowd level only; it does not claim exact passenger counts or available seats. The uploaded image is not saved by the application.
 
 ```bash
 curl -F image=@bus.jpg -F language=en http://localhost:5000/api/v1/ai/identify-bus-image

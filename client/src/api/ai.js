@@ -16,12 +16,6 @@ export const ai = {
     data.append('image', file);
     data.append('language', language);
     return request('identify-bus-image', data, true, signal);
-  },
-  estimateCrowd: (file, busId, signal) => {
-    const data = new FormData();
-    data.append('image', file);
-    data.append('busId', busId);
-    return request('estimate-crowd-image', data, true, signal, 60000);
   }
 };
 

@@ -98,7 +98,7 @@ export const Incident = make('Incident', {
   [{ busId: 1, createdAt: -1 }], [{ feedbackId: 1 }, { sparse: true, unique: true }]]);
 export const CrowdReport = make('CrowdReport', {
   busId: ref('Bus', true), routeId: ref('Route'), reportedBy: ref('User'),
-  level: choice(crowdLevels), source: choice(['passenger', 'driver', 'conductor', 'system', 'ai_camera']), expiresAt: date(true)
+  level: choice(crowdLevels), source: choice(['passenger', 'driver', 'conductor', 'system']), expiresAt: date(true)
 }, [[{ busId: 1, expiresAt: 1 }], [{ expiresAt: 1 }, { expireAfterSeconds: 0 }]]);
 export const Schedule = make('Schedule', {
   routeId: ref('Route', true), busId: ref('Bus'), departureTime: {

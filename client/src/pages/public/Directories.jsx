@@ -106,8 +106,8 @@ export function Directory({ resource, tracking = false }) {
   }
   return <><h1>{t(title)}</h1>
     {resource === 'buses' && <section className="bus-crowd-promo">
-      <div><span className="bus-crowd-promo-kicker">IMAGE-BASED DEMO</span><h2>Estimate bus crowding from a CCTV still</h2>
-        <p>Try Gemini crowd analysis with a demonstration bus record.</p></div>
+      <div><span className="bus-crowd-promo-kicker">MOCK CROWD DEMO</span><h2>Preview a low-crowd bus report</h2>
+        <p>Upload a bus image and show a fixed sample result.</p></div>
       <Link className="btn btn-primary" to="/crowd-demo">Open crowd demo</Link>
     </section>}
     {resource === 'buses' && <button type="button" className="btn btn-outline-primary mb-3" aria-expanded={nearby}
