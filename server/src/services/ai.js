@@ -22,8 +22,8 @@ export function createGemini(config) {
   const client = new GoogleGenAI({ apiKey: config.geminiKey });
   return (request) => client.models.generateContent({
     ...request, model: config.geminiModel, config: {
-      ...request.config, httpOptions: { timeout: 12000, retryOptions: { attempts: 1 } },
-      abortSignal: AbortSignal.timeout(12500)
+      ...request.config, httpOptions: { timeout: 25000, retryOptions: { attempts: 1 } },
+      abortSignal: AbortSignal.timeout(25500)
     }
   });
 }
@@ -32,7 +32,18 @@ async function generate(provider, request) {
   if (!provider) throw providerError();
   try {
     return await provider(request);
-  } catch {
+  } catch (error) {
+    const message = String(error?.message ?? '').toLowerCase();
+    const reason = /not found|404/.test(message) ? 'resource_not_found'
+      : /not supported|unsupported/.test(message) ? 'request_not_supported'
+        : /permission|denied|api key|403/.test(message) ? 'provider_access_denied'
+          : /quota|rate limit|resource_exhausted|429/.test(message) ? 'provider_quota_or_rate_limit'
+            : /timeout|timed out|aborterror/.test(message) ? 'provider_timeout' : 'provider_error';
+    console.warn('Gemini request failed', {
+      name: String(error?.name ?? 'Error').slice(0, 80),
+      status: String(error?.status ?? '').slice(0, 40),
+      code: String(error?.code ?? '').slice(0, 40), reason
+    });
     throw providerError();
   }
 }

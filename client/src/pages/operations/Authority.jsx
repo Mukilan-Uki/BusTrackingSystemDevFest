@@ -36,7 +36,7 @@ function CountChart({ label, rows }) {
     {data.length ? <>
       <div aria-hidden="true" style={{ height: 230 }}><ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ left: 12, bottom: 12 }}><CartesianGrid vertical={false} strokeDasharray="3 3" />
-          <XAxis dataKey="label" /><YAxis allowDecimals={false} width={28} /><Tooltip /><Bar dataKey="value" name="Count" fill="#28654d" />
+          <XAxis dataKey="label" /><YAxis allowDecimals={false} width={28} /><Tooltip /><Bar dataKey="value" name="Count" fill="#4C32FF" />
         </BarChart></ResponsiveContainer></div>
       <ul className="list-inline mb-0" aria-label={label + ' data'}>{data.map(({ label, value }) =>
         <li className="list-inline-item badge text-bg-light border text-capitalize" key={label}>{label} {value}</li>)}</ul>

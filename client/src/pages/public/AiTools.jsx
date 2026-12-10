@@ -22,7 +22,11 @@ function Answer({ mutation, render }) {
 export function Assistant() {
   const { language } = useLanguage();
   const mutation = useMutation({ mutationFn: ai.assistant });
-  return <><h1>Plan a trip with the transport assistant</h1>
+  return <><div className="assistant-heading"><div className="assistant-heading-copy">
+    <p className="eyebrow">AI trip planning · Gemini</p>
+    <h1>Plan a trip with the transport assistant</h1>
+    <p>Say where you want to go. The assistant checks the stop and route registry, then asks for your starting point if needed.</p>
+  </div><img className="assistant-illustration" src="/images/route-assistant.svg" alt="" aria-hidden="true" /></div>
     <JourneyChat />
     <details className="card p-3 mt-3">
       <summary className="fw-semibold">Ask a general transport question</summary>

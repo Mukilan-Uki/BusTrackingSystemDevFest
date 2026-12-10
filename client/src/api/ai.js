@@ -6,7 +6,7 @@ function request(path, data, anonymous = false, signal, timeout = 30000) {
 
 export const ai = {
   assistant: (data) => request('assistant', data, true),
-  journeyChat: (data, signal) => request('journey-chat', data, true, signal, 60000),
+  journeyChat: (data, signal) => request('journey-chat', data, true, signal, 120000),
   classify: (data) => request('classify-incident', data),
   translate: (data) => request('translate-incident', data),
   explain: (id, language) => request('explain-alert/' + segment(id), { language }),

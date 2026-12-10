@@ -28,7 +28,7 @@ const BusMarker = memo(function BusMarker({ bus }) {
   if (!center) return null;
   const stale = bus.freshness?.state === 'stale';
   return <CircleMarker center={center} radius={9} pathOptions={{ color: '#fff', weight: 2,
-    fillColor: stale ? '#6c757d' : bus.isSimulation ? '#7548a9' : '#216b4d', fillOpacity: 1 }}>
+    fillColor: stale ? '#6c757d' : bus.isSimulation ? '#4049FF' : '#4C32FF', fillOpacity: 1 }}>
     <Popup><strong>{bus.busNumber || 'Bus'}</strong><br />{human(bus.currentStatus)}
       <br /><Evidence data={bus} /><br />{inColombo(bus.sourceTimestamp)}
       <br /><Link to={'/track/' + (bus.busId ?? entityId(bus))}>Tracking details</Link></Popup>
@@ -70,18 +70,18 @@ export default function TransportMap({ buses = [], route, hazards = [], label = 
       <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' />
       <Frame positions={positions} revision={String(route?._id ?? '') + ':' + revision + ':' + hasPositions} />
-      {line.length >= 2 && <Polyline positions={line} pathOptions={{ color: '#254f6b', dashArray: approximate ? '6 7' : undefined }} />}
-      {stops.map(({ stop, center }) => <CircleMarker key={entityId(stop)} center={center} radius={5} pathOptions={{ color: '#245075', fillOpacity: .95 }}>
+      {line.length >= 2 && <Polyline positions={line} pathOptions={{ color: '#4C32FF', dashArray: approximate ? '6 7' : undefined }} />}
+      {stops.map(({ stop, center }) => <CircleMarker key={entityId(stop)} center={center} radius={5} pathOptions={{ color: '#3898EC', fillOpacity: .95 }}>
         <Popup><Link to={'/halt/' + entityId(stop)}>{localized(stop.name, language)}</Link></Popup>
       </CircleMarker>)}
       {buses.map((bus) => <BusMarker key={bus.busId ?? entityId(bus)} bus={bus} />)}
       {hazards.map((item) => {
         const center = toLatLng(item.location);
-        return center && <CircleMarker key={entityId(item)} center={center} radius={7} pathOptions={{ color: '#a94d14', fillOpacity: .95 }}>
+        return center && <CircleMarker key={entityId(item)} center={center} radius={7} pathOptions={{ color: '#FFCE78', fillOpacity: .95 }}>
           <Popup><strong>{human(item.type)}</strong><br />{item.description}<br />{human(item.severity)}</Popup>
         </CircleMarker>;
       })}
-      {user && <CircleMarker center={user} pathOptions={{ color: '#1469bd', fillOpacity: 1 }}><Popup>Your location</Popup></CircleMarker>}
+      {user && <CircleMarker center={user} pathOptions={{ color: '#4049FF', fillOpacity: 1 }}><Popup>Your location</Popup></CircleMarker>}
     </MapContainer>
   </section>;
 }
